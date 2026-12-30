@@ -1,0 +1,20 @@
+{
+  "viewport": [1024, 600],
+  "steps": [
+    { "visible": "#start" },
+    { "expectState": { "mode": "title" } },
+    { "capture": "opening" },
+    { "click": "#start" },
+    { "expectState": { "mode": "fighting", "stage": 0 } },
+    { "hold": ["ArrowRight", 520] },
+    { "down": "j" },
+    { "expectState": { "tier": 1 } },
+    { "up": "j" },
+    { "capture": "action" },
+    { "press": "Escape" },
+    { "expectState": { "mode": "paused" } },
+    { "click": "[data-choice='restart']" },
+    { "expectState": { "tier": 0, "score": 0, "mode": "fighting" } },
+    { "capture": "restart" }
+  ]
+}

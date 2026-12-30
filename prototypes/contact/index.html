@@ -1,14 +1,86 @@
 <!doctype html>
-<html lang="en-GB"><head><title>Broad Street | Contact test</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<link rel="icon" href="data:,">
-<style>
-*{margin:0;touch-action:none}body{background:#1e2228;color:#fff;font:16px monospace}#play{height:100dvh}#touch{display:none}#stick{position:fixed;bottom:6%;left:3%;background:#3336;width:104px;height:104px;border-radius:50%;display:grid;place-items:center}i{background:white;border-radius:50%;width:44px;height:44px}aside{position:fixed;bottom:4%;right:3%;display:grid;grid-template-columns:repeat(3,1fr)}button{width:54px;height:52px}
-@media(pointer:coarse){#touch{display:block}}#menu{position:fixed;left:32%;top:6%;background:#111c;color:white;height:36px;width:auto;padding:0 1em}
-#menu{left:auto;right:5%;top:4%}
-</style></head>
-<body><main id="play"></main>
-<div id="touch"><div id="stick"><i></i></div><aside><button data-hit="focus">E</button><button data-hit="jump">Jump</button><button data-hit="dodge">Dash</button><button data-hit="light">J</button><button data-hit="heavy">K</button><button data-hit="fire">L</button></aside></div>
-<button id="menu">Start</button>
-<script type="module" src="./prototype.ts"></script>
-</body></html>
+<html lang="en-GB">
+  <head>
+    <title>Broad Street | Contact test</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        margin: 0;
+        touch-action: none;
+      }
+      body {
+        background: #1e2228;
+        color: #fff;
+        font: 16px monospace;
+      }
+      #play {
+        height: 100dvh;
+      }
+      #touch {
+        display: none;
+      }
+      #stick {
+        position: fixed;
+        bottom: 6%;
+        left: 3%;
+        background: #3336;
+        width: 104px;
+        height: 104px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+      i {
+        background: white;
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+      }
+      aside {
+        position: fixed;
+        bottom: 4%;
+        right: 3%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      button {
+        width: 54px;
+        height: 52px;
+      }
+      @media (pointer: coarse) {
+        #touch {
+          display: block;
+        }
+      }
+      #menu {
+        position: fixed;
+        left: 32%;
+        top: 6%;
+        background: #111c;
+        color: white;
+        height: 36px;
+        width: auto;
+        padding: 0 1em;
+      }
+      #menu {
+        left: auto;
+        right: 5%;
+        top: 4%;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="play"></main>
+    <div id="touch">
+      <div id="stick"><i></i></div>
+      <aside>
+        <button data-hit="focus">E</button><button data-hit="jump">Jump</button
+        ><button data-hit="dodge">Dash</button><button data-hit="light">J</button
+        ><button data-hit="heavy">K</button><button data-hit="fire">L</button>
+      </aside>
+    </div>
+    <button id="menu">Start</button>
+    <script type="module" src="./prototype.ts"></script>
+  </body>
+</html>

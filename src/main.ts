@@ -97,8 +97,8 @@ function buttons() {
   soundButton.title = profile.mute ? 'Unmute sound (M)' : 'Mute sound (M)'
   soundButton.setAttribute('aria-label', soundButton.title.split(' (')[0])
   icon(soundButton, profile.mute ? 'muted' : 'volume')
-  const full = !!document.fullscreenElement
-  fullButton.hidden = !document.fullscreenEnabled
+  const full = import.meta.env.MODE !== 'embedded' && !!document.fullscreenElement
+  fullButton.hidden = import.meta.env.MODE === 'embedded' || !document.fullscreenEnabled
   fullButton.title = full ? 'Exit full screen (F)' : 'Full screen (F)'
   fullButton.setAttribute('aria-label', fullButton.title.split(' (')[0])
   icon(fullButton, full ? 'shrink' : 'expand')
@@ -129,16 +129,18 @@ function mute() {
   if (row) row.textContent = profile.mute ? 'Muted' : 'On'
 }
 function full() {
+  if (import.meta.env.MODE === 'embedded') return
   if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
   else if (document.fullscreenEnabled)
     void document.documentElement.requestFullscreen().catch(() => {
       fullButton.hidden = true
     })
 }
-document.addEventListener('fullscreenchange', () => {
-  buttons()
-  adapt()
-})
+if (import.meta.env.MODE !== 'embedded')
+  document.addEventListener('fullscreenchange', () => {
+    buttons()
+    adapt()
+  })
 media.addEventListener('change', adapt)
 soundButton.onclick = mute
 fullButton.onclick = full

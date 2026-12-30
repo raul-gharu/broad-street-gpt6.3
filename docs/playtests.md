@@ -21,7 +21,13 @@ The tests play the same application as the player. The automated campaign uses t
 | The Bullring | 4 | 56 | 100 | 65,096 |
 | Digbeth | 4 | 68 | 75 | 106,400 |
 
-All three runs visited T0, T1, T2 and T3, activated Focus, fired a sidearm and defeated the boss. The campaign uses a simple input policy, not a perfect-play target for people. Screenshots are in [screens](screens/).
+In each district, the player reached all four suit tiers, activated Focus, fired a sidearm and defeated the boss. The campaign uses a simple input policy, not a perfect-play target for people. Screenshots are in [screens](screens/).
+
+### Published game and embedded preview
+
+On 30 December 2026, the same keyboard route cleared all 12 zones on [GitHub Pages](https://raul-gharu.github.io/broad-street-gpt6.3/), including Rook, Switch and Kiln. The final score was 106,400. The score and unlocked stages survived a reload. The live run also checked the defeat screen, checkpoint retry and emulated multi-touch controls. Chromium reported no uncaught errors or failed requests. All 59 files in the local production build returned HTTP 200 and matched the public copies byte for byte.
+
+The embedded build was checked separately. Movement, a three-hit string, audio and pause all worked. Returning to the title screen showed Continue; reloading the preview started a fresh session as intended. The portrait and landscape touch checks also passed.
 
 ### Issues fixed during testing
 

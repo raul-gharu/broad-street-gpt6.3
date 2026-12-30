@@ -64,6 +64,8 @@ npm run preview
 
 In another terminal, run `npx playwright install chromium` once if necessary, then `npm run qa`. Run `npm run qa -- https://raul-gharu.github.io/broad-street-gpt6.3/` to test the hosted game in isolated contexts. The suite exercises a live clock, real keyboard input, touch and an accelerated repeatable campaign. The isolated [contact test](prototypes/contact/BRIEF.md) runs through Vite at `/prototypes/contact/` and is not bundled in the shipped game.
 
+For an embedded preview, use `npm run build:preview` followed by `npm run preview -- --outDir preview`. This variant keeps progress in memory until you reload, hides full screen and removes unused pointer-lock support. Use the normal build for GitHub Pages and for tests that check saved progress across reloads.
+
 ## Source map
 
 - **src/rules**: Phaser-independent 60 Hz simulation, attack timings, crowd limits, utility-scored boss decisions, projectile sweeps, checkpoint validation and stage data. Feet determine sprite depth. Jump height never changes it.

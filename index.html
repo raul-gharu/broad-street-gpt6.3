@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0a101c">
+  <meta name="description" content="An original Birmingham arcade beat 'em up. Fight through Handsworth Park, the Bullring and Digbeth with Kade. Keyboard and touch controls.">
+  <link rel="icon" href="./assets/faces/hero0.png">
+  <link rel="preload" as="image" href="./assets/ui/title.png">
+  <title>Broad Street · Birmingham Arcade</title>
+</head>
+<body>
+<main id="cabinet" data-view="loading" aria-label="Broad Street arcade">
+  <section id="fight" aria-label="Fight">
+    <div id="stage">
+      <div id="phaser"></div>
+      <div id="hud">
+        <div id="playerhud">
+          <div class="face"><img id="portrait" alt="Kade" src="./assets/faces/hero0.png"><b id="tier">T0</b></div>
+          <div class="stats">
+            <div class="byline"><strong>KADE</strong><span id="points">000000</span></div>
+            <div class="life"><i id="health"></i></div>
+            <div id="meter"><b>FOCUS</b><div class="charge"><i id="focus"></i></div><span id="energy">0%</span></div>
+            <div id="ammo" hidden></div>
+          </div>
+        </div>
+        <div id="district"><b id="district-label"></b><div id="sector"><i></i><i></i><i></i><i></i></div></div>
+        <div id="in-game-tools">
+          <button class="tool" id="touch-switch" data-icon="touch" aria-label="Toggle touch controls" title="Toggle touch controls (T)"></button>
+          <button class="tool" id="pause-button" data-icon="pause" aria-label="Pause game" title="Pause (P)"></button>
+        </div>
+        <div id="rival" hidden><strong id="rival-name"></strong><div><i></i></div></div>
+        <div id="combo" hidden><div><strong>2</strong> HITS <b>A</b></div><small></small></div>
+        <div id="boss" hidden>
+          <img alt="" id="boss-face"><div><div class="byline"><strong></strong><span>Boss</span></div><div class="life"><i></i></div></div>
+        </div>
+        <div id="banner" hidden><strong></strong><small></small></div>
+        <div id="go" hidden>GO <span data-icon="next"></span></div>
+      </div>
+    </div>
+    <section id="touch" hidden aria-label="Touch controls">
+      <div id="stick" aria-label="Movement stick" role="group"><i></i></div>
+      <div id="controls">
+        <button data-hit="focus"><span data-icon="bolt"></span>Focus</button>
+        <button data-hit="fire"><span data-icon="target"></span>Shoot</button>
+        <button data-hit="dodge"><span data-icon="dash"></span>Dash</button>
+        <button data-hit="jump"><span data-icon="jump"></span>Jump</button>
+        <button data-hit="light"><span data-icon="fist"></span>Light</button>
+        <button data-hit="heavy"><span data-icon="heavy"></span>Heavy</button>
+      </div>
+    </section>
+  </section>
+  <div id="poster" aria-hidden="true">
+    <img class="mural" src="./assets/ui/title.png" alt="">
+    <div id="embers"></div>
+  </div>
+  <header id="topline">
+    <div class="high"><span data-icon="cup"></span>High score <strong id="best">000000</strong></div>
+    <div class="tools">
+      <button id="sound" class="tool" data-icon="volume" aria-label="Mute sound" title="Mute sound (M)"></button>
+      <button id="full" class="tool" data-icon="expand" aria-label="Full screen" title="Full screen (F)"></button>
+    </div>
+  </header>
+  <section id="title" aria-labelledby="wordmark">
+    <h1 id="wordmark" aria-label="Broad Street"><span class="broad">BROAD</span> <span class="street">STREET</span></h1>
+    <div id="load"><div><i></i></div><span>Loading</span></div>
+    <nav class="menu" id="home" aria-label="Main menu" hidden>
+      <button id="start" data-choice="start">Start game</button>
+      <button data-choice="stages">Stage select</button>
+      <button data-choice="help">How to play</button>
+      <button data-choice="settings">Options</button>
+    </nav>
+  </section>
+  <section id="sheet" hidden aria-label="Game menu">
+    <div class="panel">
+      <div class="panel-top"><h2 id="heading"></h2><button class="tool" id="back" aria-label="Back" title="Back (Esc)" data-icon="close"></button></div>
+      <div id="content"></div>
+    </div>
+  </section>
+  <section id="results" hidden aria-label="Result">
+    <div class="result-illustration"></div>
+    <div class="summary"><div class="overline"></div><h2></h2>
+      <dl><div><dt>Score</dt><dd id="earned"></dd></div><div><dt>Best combo</dt><dd id="chain"></dd></div></dl>
+      <nav class="menu" id="finish" aria-label="Next step"></nav>
+    </div>
+  </section>
+  <footer id="hints">
+    <span><kbd data-icon="up"></kbd><kbd data-icon="down"></kbd>Navigate</span>
+    <span><kbd>Enter</kbd>Select</span>
+    <span id="escape" hidden><kbd>Esc</kbd>Back</span>
+  </footer>
+  <span id="fps" aria-hidden="true">60 FPS</span>
+  <div class="reader" role="status" aria-live="polite"></div>
+</main>
+<noscript>Please enable JavaScript to play Broad Street.</noscript>
+<script type="module" src="/src/main.ts"></script>
+</body></html>

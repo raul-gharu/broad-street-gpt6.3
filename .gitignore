@@ -1,0 +1,14 @@
+node_modules/
+dist/
+preview/
+forge-work/
+.forge/
+.game-loop/
+.env*
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+output/
+coverage/
+progress.md

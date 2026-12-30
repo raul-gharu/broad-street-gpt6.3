@@ -1,0 +1,29 @@
+{
+  "name": "broad-street-gpt6.3",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Broad Street, an original three-district Birmingham arcade brawler",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "test": "tsx --test tests/*.test.ts",
+    "test:rules": "npm test",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "build:preview": "vite build --mode embedded --outDir preview",
+    "preview": "vite preview --host 127.0.0.1",
+    "qa": "node tests/play.mjs"
+  },
+  "dependencies": {
+    "@fontsource/anton": "6.0.2",
+    "@fontsource/barlow": "6.0.2",
+    "lucide": "1.97.0",
+    "phaser": "4.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "tsx": "4.23.18",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format":"broad-street/1",
+  "project":"Broad Street",
+  "stage":"greybox",
+  "camera":"orthographic; 960 x 540; integer sampling; x right; y towards camera; z height",
+  "palette":"ink, cream, vermilion and signal yellow; stage-specific grade",
+  "plan":[
+    {"family":"poster","roles":["title/loading","victory","defeat"]},
+    {"family":"environments","count":3,"layers":["sky","architecture","railings","floor","weather"]},
+    {"family":"hero","sheets":4,"portraits":4,"anchor":"feet","collision":"rules only"},
+    {"family":"enemies","sheets":4,"anchor":"feet","collision":"rules only"},
+    {"family":"bosses","sheets":3,"portraits":3,"anchor":"feet","collision":"rules only"},
+    {"family":"props","count":11,"states":["clean","damaged"],"drops":["pistol","health","points"]}
+  ]
+}

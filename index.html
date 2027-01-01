@@ -4,16 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#0a101c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Broad Street" />
+    <link rel="manifest" href="./game.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
     <meta
       name="description"
-      content="An original Birmingham arcade beat 'em up. Fight through Handsworth Park, the Bullring and Digbeth with Kade. Keyboard and touch controls."
+      content="A six-stage Birmingham beat 'em up. Chase the missing ledger from Handsworth Park to Broad Street before sunrise. Keyboard, gamepad and touch."
     />
     <link rel="icon" href="./assets/hero0-BetERFzV.png" />
     <link rel="preload" as="image" href="./assets/title-MpndAMH9.png" />
-    <title>Broad Street · Birmingham Arcade</title>
-    <script type="module" crossorigin src="./assets/index-DsKF5m8G.js"></script>
+    <title>Broad Street: First Light · Birmingham Arcade</title>
+    <script type="module" crossorigin src="./assets/index-D6RiJ_0x.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/phaser-DP-4v4c9.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-B1TxZXLP.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-JpJeMnwc.css">
   </head>
   <body>
     <main id="cabinet" data-view="loading" aria-label="Broad Street arcade">
@@ -41,6 +46,13 @@
               <div id="sector"><i></i><i></i><i></i><i></i></div>
             </div>
             <div id="in-game-tools">
+              <button
+                id="fight-full"
+                class="tool"
+                data-icon="expand"
+                aria-label="Full screen"
+                title="Full screen (F)"
+              ></button>
               <button
                 class="tool"
                 id="touch-switch"
@@ -87,6 +99,24 @@
           </div>
         </section>
       </section>
+      <section id="exchange" aria-label="Before the fight" hidden>
+        <header>
+          <span id="line-place"></span>
+          <button id="skip-lines">Skip <span data-icon="next"></span></button>
+        </header>
+        <div id="speech">
+          <div class="cutout"><img id="line-face" alt="" /></div>
+          <div class="speech-body" aria-live="polite" aria-atomic="true">
+            <strong id="line-name"></strong>
+            <p id="line-words"></p>
+            <div class="read-tools">
+              <span id="line-count"></span>
+              <button id="next-line"><span id="line-verb">Next</span><span data-icon="next"></span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div id="display-message" role="status" hidden></div>
       <div id="poster" aria-hidden="true">
         <img class="mural" src="./assets/title-MpndAMH9.png" alt="" />
         <div id="embers"></div>
@@ -111,8 +141,9 @@
         </div>
       </header>
       <section id="title" aria-labelledby="wordmark">
-        <h1 id="wordmark" aria-label="Broad Street">
+        <h1 id="wordmark" aria-label="Broad Street: First Light">
           <span class="broad">BROAD</span> <span class="street">STREET</span>
+          <b>First Light</b>
         </h1>
         <div id="load">
           <div><i></i></div>
@@ -139,6 +170,7 @@
         <div class="summary">
           <div class="overline"></div>
           <h2></h2>
+          <p id="outro"></p>
           <dl>
             <div>
               <dt>Score</dt>

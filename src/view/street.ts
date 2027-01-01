@@ -3,6 +3,7 @@ import type { Controls } from '../engine/control'
 import type { Profile } from '../rules/profile'
 import { Fight, type Cue, type Actor, type Enemy } from '../rules/fight'
 import { FRAME } from '../rules/combat'
+import { costume } from '../rules/districts'
 import { bake, Backdrop, preload } from './backdrop'
 import { enemyPose, heroPose } from './poses'
 import { Impacts } from './effects'
@@ -140,7 +141,7 @@ export class Street extends Phaser.Scene {
   private actor(a: Actor, frame: number, tex: string) {
     const x = Math.round(a.x),
       y = Math.round(a.y - a.z)
-    const large = a.skin === 'ox',
+    const large = a.skin === 'ox' || a.skin === 'chime',
       hero = a.skin === 'hero'
     const rig = this.rigs.get(a.id) ?? this.spawnRig(a.id, tex, true, large ? 108 : 91, frame)
     const s = rig.sprite
@@ -182,7 +183,7 @@ export class Street extends Phaser.Scene {
     const f = this.f,
       p = f.player
     this.vfx.camera(elapsed / 1000, f)
-    this.map.draw(f.time, f.cam, !!f.active, this.hooks.profile.flashing)
+    this.map.draw(f.time, f.cam, !!f.active, this.hooks.profile.flashing, f.round)
     const since = Math.min(12, f.time - this.prev)
     this.prev = f.time
     this.actor(p, heroPose(f), 'hero' + f.tier)
@@ -190,7 +191,7 @@ export class Street extends Phaser.Scene {
       .setPosition(p.x, p.y - p.z - 69)
       .setDepth(p.y - 0.8)
       .setAlpha(f.active ? 0.76 : 0)
-    for (const e of f.foes) this.actor(e, enemyPose(e), e.skin)
+    for (const e of f.foes) this.actor(e, enemyPose(e), costume(f.stage, e.skin))
     for (const a of f.props) {
       if (!a.hp || a.x > f.cam + 1100 || a.x < f.cam - 142) continue
       const idx = a.variant * 2 + (a.hp === 1 ? 1 : 0)
@@ -250,7 +251,8 @@ export class Street extends Phaser.Scene {
       this.f.step(action)
       this.process()
       this.acc -= FRAME
-      if (this.f.mode !== 'fighting') break
+      if (!this.hooks.controls.enabled) this.acc = 0
+      if (this.f.mode !== 'fighting' || !this.hooks.controls.enabled) break
     }
     this.redraw(ms)
     if (this.f.mode !== 'fighting') this.hooks.finish(this.f)

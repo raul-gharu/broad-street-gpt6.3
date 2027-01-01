@@ -1,0 +1,477 @@
+/* First Light: keep the original cabinet; use the yellow ink for navigation. */
+#wordmark b {
+  position: absolute;
+  font: 900 max(10px, 0.14em)/1.05 var(--font-body);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #071122;
+  bottom: -1.27em;
+  right: -8%;
+  padding: 0.25em 0.7em 0.28em 1em;
+  background: var(--sun);
+  transform: rotate(-2deg);
+  clip-path: polygon(5% 0, 100% 0, 96% 100%, 0 96%);
+}
+#full {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  width: auto;
+  padding-inline: 0.85em;
+}
+#full svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+#full::after {
+  content: attr(aria-label);
+  text-transform: uppercase;
+  font: 900 12px/1 var(--font-body);
+  letter-spacing: 0.1em;
+}
+#fight,
+#fight *,
+#exchange button,
+.tools button {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.panel {
+  touch-action: pan-y pinch-zoom;
+}
+#display-message {
+  background: var(--ink);
+  color: var(--white);
+  border-left: 5px solid var(--sun);
+  padding: 12px 18px;
+  position: absolute;
+  left: 50%;
+  top: 19%;
+  transform: translateX(-50%);
+  z-index: 25;
+  font-size: 1rem;
+  pointer-events: none;
+  width: min(90%, 460px);
+}
+.expanded #hints,
+.expanded #fps,
+#cabinet[data-view='dialogue'] :is(#hud, #fps) {
+  display: none;
+}
+.expanded .mural {
+  transform: scale(1.06);
+}
+.expanded #fight.touch {
+  --btn: clamp(44px, min(6.6vw, 12.3dvh), 80px);
+  --pad: calc(var(--btn) * 2.08 + max(1vw, env(safe-area-inset-left), env(safe-area-inset-right)));
+}
+#cabinet[data-view='stages'] .panel {
+  width: min(60vw, 840px);
+}
+.stages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.stages button span:first-of-type {
+  text-align: left;
+  gap: 0.3em;
+  font-size: clamp(1.06rem, 1.8vw, 2rem);
+  letter-spacing: 0.035em;
+}
+.stages button span:last-child {
+  align-self: center;
+  flex: none;
+}
+.stages button span svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+#content .stage-tile {
+  min-height: clamp(78px, 12dvh, 165px);
+  padding: 12px;
+  gap: 4px;
+}
+#content .stage-tile b {
+  font-size: clamp(0.68rem, 1vw, 0.98rem);
+  letter-spacing: 0.09em;
+}
+#banner small {
+  display: block;
+  margin-top: 5px;
+  max-width: 74cqw;
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+#boss.last .life {
+  position: relative;
+}
+#boss.last .life:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0 33.333%;
+  border-inline: 3px solid #10131f;
+}
+#outro {
+  max-width: min(33vw, 460px);
+  color: var(--paper);
+  font: 600 clamp(0.975rem, 1.5vw, 1.5rem)/1.24 var(--font-body);
+  text-shadow: 0 2px 4px #000;
+}
+#outro:empty {
+  display: none;
+}
+#results.sunrise .result-illustration {
+  background-size: cover, cover, cover;
+  background-position: 78% center;
+}
+#results .summary {
+  gap: clamp(10px, 2.3dvh, 24px);
+}
+#results .summary dl {
+  margin-block: 0.3em;
+}
+
+/* Original die-cut portrait and angular letterpress speech plate. */
+#exchange {
+  --speaker: #ff523d;
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 var(--safe-r) max(7dvh, env(safe-area-inset-bottom)) var(--safe-l);
+  background: linear-gradient(#070c19e5, #0b122222 36%, #10102147 56%, #070b18de);
+  text-shadow: 0 2px 5px #030719;
+}
+#exchange[data-who='kade'] {
+  --speaker: var(--sun);
+}
+#exchange[data-who='ria'] {
+  --speaker: var(--ice);
+}
+#exchange > header {
+  position: absolute;
+  inset: max(26px, env(safe-area-inset-top)) var(--safe-r) auto var(--safe-l);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--paper);
+  font: 900 var(--sm)/1 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+#exchange button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  font: 900 var(--sm)/1 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper);
+  border: 1px solid #fff9;
+  background: #0b1122d9;
+}
+#exchange button:hover,
+#exchange button:focus-visible {
+  color: var(--ink);
+  background: var(--white);
+}
+#exchange button span {
+  display: flex;
+}
+#exchange svg {
+  width: 1.25em;
+  height: 1.25em;
+  stroke-width: 3;
+}
+#speech {
+  width: min(100%, 990px);
+  display: grid;
+  align-items: end;
+  grid-template-columns: 24% 1fr;
+  transform: rotate(-1deg);
+  filter: drop-shadow(4px 6px 0 #0008);
+}
+.cutout {
+  background: var(--speaker);
+  position: relative;
+  aspect-ratio: 1;
+  z-index: 2;
+  transform: scale(1.14) rotate(-4deg);
+  clip-path: polygon(4% 9%, 100% 0, 95% 93%, 0% 100%);
+}
+.cutout img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  clip-path: polygon(7% 12%, 97% 3%, 92% 90%, 3% 97%);
+}
+.speech-body {
+  position: relative;
+  z-index: 1;
+  margin-left: -6%;
+  padding: 0 5% 2.5% 10%;
+  background: linear-gradient(114deg, #101d32, #080e1c);
+  border-top: 5px solid var(--paper);
+  border-bottom: 2px solid var(--paper);
+  transform: skewX(-4deg);
+}
+.speech-body strong {
+  display: inline-block;
+  padding: 0.22em 0.7em;
+  margin-top: -0.74em;
+  transform: rotate(-2deg) skewX(-7deg);
+  text-transform: uppercase;
+  text-shadow: none;
+  font: 400 clamp(1.5rem, 2.5vw, 2.35rem)/1.08 var(--font-display);
+  background: var(--speaker);
+  color: var(--ink);
+  letter-spacing: 0.035em;
+}
+#line-words {
+  margin: 0.62em 0 0.4em;
+  min-height: 2.5em;
+  transform: skewX(4deg);
+  text-wrap: pretty;
+  font: 800 clamp(1.2rem, 2.1vw, 1.86rem)/1.25 var(--font-body);
+}
+.read-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-weight: 900;
+  letter-spacing: 0.13em;
+}
+#exchange #next-line {
+  color: var(--ink);
+  background: var(--sun);
+  border: none;
+}
+#exchange #next-line:hover {
+  background: var(--white);
+}
+.cut-in .cutout {
+  animation: card-in 140ms ease-out;
+}
+.cut-in .speech-body:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 4px;
+  background: var(--speaker);
+  animation: read-on var(--stay) linear;
+  transform-origin: left;
+}
+@keyframes card-in {
+  from {
+    opacity: 0.22;
+    transform: translateX(-30px) rotate(-11deg);
+  }
+}
+@keyframes read-on {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (max-width: 960px) {
+  #cabinet[data-view='stages'] .panel {
+    width: min(100%, 630px);
+  }
+}
+@media (max-width: 610px) {
+  #full {
+    width: var(--tool);
+    padding: 0;
+  }
+  #full::after {
+    display: none;
+  }
+  #exchange {
+    padding-bottom: max(6dvh, env(safe-area-inset-bottom));
+    padding-inline: 5vw;
+  }
+  #speech {
+    grid-template-columns: 1fr;
+    gap: 0;
+    transform: none;
+  }
+  .speech-body {
+    padding: 0 17px 10px;
+    margin: 0;
+    transform: none;
+  }
+  .cutout {
+    width: min(38vw, 23dvh);
+    transform: rotate(-3deg);
+    margin: 0 0 12px 0;
+  }
+  .speech-body strong {
+    margin-left: min(38vw, 23dvh);
+    font-size: 1.31rem;
+    white-space: nowrap;
+  }
+  #line-words {
+    transform: none;
+    font-size: 1.12rem;
+    min-height: 3.72em;
+  }
+  #exchange > header {
+    top: 4dvh;
+    letter-spacing: 0.08em;
+  }
+  .stages {
+    gap: 0.38rem;
+  }
+  .stages button span:last-child {
+    display: none;
+  }
+  .stages button span:first-of-type {
+    font-size: clamp(0.95rem, 4.3vw, 1.38rem);
+  }
+  #content .stage-tile {
+    padding: 0.48rem;
+    min-height: clamp(79px, 13dvh, 120px);
+  }
+  #content .stage-tile b {
+    font-size: 10px;
+    letter-spacing: 0.055em;
+  }
+}
+@media (max-aspect-ratio: 9/10) {
+  #hud .stats {
+    width: clamp(95px, 39cqw, 290px);
+  }
+  #hud #in-game-tools {
+    --tool: clamp(34px, 10.6vw, 44px);
+    gap: 0.8vw;
+  }
+  #hud #playerhud {
+    gap: 0.4rem;
+  }
+  #hud #boss.last {
+    width: 78%;
+  }
+  #hud #boss.last .byline strong {
+    font-size: 0.88rem;
+  }
+  #hud .byline {
+    letter-spacing: 0;
+  }
+  #hud #points {
+    font-size: 0.8rem;
+  }
+  #hud #banner {
+    top: 24%;
+    padding-inline: 3.5cqw;
+  }
+  #hud #banner small {
+    font-size: clamp(10px, 2.7cqw, 14px);
+    margin-top: 2px;
+    letter-spacing: 0;
+  }
+  #hud #banner strong {
+    font-size: clamp(1rem, 5.2cqw, 1.65rem);
+  }
+  .expanded #fight.touch {
+    --pad: 0px;
+    --btn: clamp(46px, min(16.3vw, 8.15dvh), 88px);
+  }
+  .expanded #fight.touch #stage {
+    transform: translateY(-4dvh);
+  }
+  #outro {
+    max-width: 87vw;
+  }
+  #results .summary {
+    gap: 1.36dvh;
+    max-width: 94vw;
+  }
+  #results.sunrise .result-illustration {
+    background-size:
+      cover,
+      auto 61%;
+    background-position:
+      center,
+      78% top;
+  }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 9/10) {
+  #results .summary {
+    gap: 1.2dvh;
+  }
+  #outro {
+    max-width: 49vw;
+    font-size: 0.91rem;
+    line-height: 1.14;
+  }
+  #exchange > header {
+    top: max(10px, env(safe-area-inset-top));
+  }
+  #exchange {
+    padding-bottom: max(4.5dvh, env(safe-area-inset-bottom));
+  }
+  #speech {
+    grid-template-columns: 22% 1fr;
+    max-width: 150dvh;
+  }
+  .cutout {
+    width: 100%;
+    transform: rotate(-3deg);
+    margin: 0;
+  }
+  .speech-body {
+    margin-left: -9%;
+    padding: 0 5% 1% 12%;
+  }
+  .speech-body strong {
+    font-size: 1.25rem;
+    margin-left: 0;
+  }
+  #line-words {
+    font-size: clamp(1rem, 2.17vw, 1.3rem);
+    min-height: 2.67em;
+    margin: 0.4em 0 0.25em;
+  }
+  #cabinet[data-view='stages'] .panel {
+    width: min(95%, 775px);
+  }
+  #content .stage-tile {
+    min-height: clamp(55px, 17dvh, 84px);
+    padding: 6px 10px;
+  }
+  .stages {
+    gap: 5px;
+  }
+  .stages button span:first-of-type {
+    font-size: 1.05rem;
+    gap: 1px;
+  }
+  #cabinet[data-view='stages'] small {
+    margin-top: 6px;
+    font-size: 0.77rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cut-in .cutout,
+  .cut-in .speech-body:after {
+    animation: none;
+  }
+}

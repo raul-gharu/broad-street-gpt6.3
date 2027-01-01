@@ -158,6 +158,11 @@ export function enemyPose(e: Enemy) {
       if (e.skin === 'ox' && e.move === 'jab') return 10
       return ratio < 0.34 ? 12 : 2
     case 'strike':
+      if (e.move === 'bell') return t < 10 || (t >= 42 && t < 53) ? 3 : t < 29 ? 0 : 2
+      if (e.move === 'scissor') return t < 13 || (t >= 28 && t < 41) ? 3 : t < 22 ? 1 : 2
+      if (e.move === 'lurch') return t < 10 ? 8 : t < 23 ? 3 : 9
+      if (e.move === 'encore') return t % 27 < 10 ? 2 : t % 27 < 23 ? 3 : 1
+      if (e.move === 'drive') return t < 22 ? 3 : 4
       if (e.move === 'counter') return 2
       if (e.move === 'roll') return 8
       if (e.move === 'charge') return t < 35 ? 8 : 3

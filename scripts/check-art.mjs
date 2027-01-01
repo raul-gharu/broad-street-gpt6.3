@@ -39,6 +39,10 @@ const rows = report.assets.map((a) => {
     assert.equal(a.width, 112)
     assert.equal(a.height, 112)
     row.role = 'HUD portrait'
+  } else if (p.includes('/cards/')) {
+    assert.equal(a.width, 240)
+    assert.equal(a.height, 240)
+    row.role = 'story cut-in'
   } else if (p.includes('/world/')) {
     row.role = name.startsWith('dress')
       ? 'cutout dressing'
@@ -51,13 +55,13 @@ const rows = report.assets.map((a) => {
   return row
 })
 mkdirSync('forge-work', { recursive: true })
-for (const id of ['park', 'bull', 'dig']) {
+for (const id of ['park', 'bull', 'dig', 'erd', 'lady', 'broad']) {
   const fn = 'forge-work/' + id + '-plan.json'
   // Only the landmark band scrolls at this rate; the floor uses alternating mirrored tiles.
   const spec = {
     schema: 'generate2dmap.parallax_plan.v1',
     viewport: [960, 308],
-    camera: { x: [0, 2540], y: [0, 0], zoom: [1, 1] },
+    camera: { x: [0, id === 'broad' ? 4240 : 2540], y: [0, 0], zoom: [1, 1] },
     layers: [
       {
         id: 'back',
@@ -78,7 +82,7 @@ for (const id of ['park', 'bull', 'dig']) {
   )
 }
 const result = {
-  format: 'broad-street/1',
+  format: 'broad-street/2',
   project: 'Broad Street',
   engine: 'Phaser 4.3.0',
   camera: '960 x 540 fixed. X right. Y street depth, Z over floor. All collisions use src/rules.',
@@ -89,12 +93,12 @@ const result = {
     'Procedural weather, spatial lighting, hit-stop, feedback and UI masks. Tiers use deterministic masked colour ramps.',
   review:
     'Contact sheet, native-size registration and poses, individual silhouettes and parallax coverage checked. See docs/playtests.md for runtime checks.',
-  districts: ['Handsworth Park', 'The Bullring', 'Digbeth'],
+  districts: ['Handsworth Park', 'The Bullring', 'Digbeth', 'Erdington', 'Ladypool Road', 'Broad Street'],
   audio: 'src/engine/score.ts: original Web Audio composition, no external samples.',
   assets: rows,
 }
 writeFileSync('docs/asset-manifest.json', JSON.stringify(result, null, 2) + '\n')
 console.log(
   rows.length +
-    ' distinct approved images; 3 parallax sweeps passed; source and shipping files are identical.'
+    ' distinct approved images; 6 parallax sweeps passed; source and shipping files are identical.'
 )

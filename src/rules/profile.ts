@@ -1,3 +1,5 @@
+import { DISTRICTS, LAST } from './districts.ts'
+
 export type Checkpoint = { stage: number; area: number; score: number; bestChain: number }
 export type Profile = {
   version: 1
@@ -8,6 +10,7 @@ export type Profile = {
   mute: boolean
   shake: boolean
   flashing: boolean
+  dialogue: boolean
   touch: 'Auto' | 'On' | 'Off'
   music: number
   effects: number
@@ -21,6 +24,7 @@ export const fresh = (reduce = false): Profile => ({
   mute: false,
   shake: !reduce,
   flashing: !reduce,
+  dialogue: true,
   touch: 'Auto',
   music: 60,
   effects: 80,
@@ -33,15 +37,23 @@ export function decode(value: string | null, reduce = false): Profile {
   try {
     const v = JSON.parse(value)
     if (v.version !== 1) return base
-    if (int(v.unlocked, 2)) base.unlocked = v.unlocked
+    if (int(v.unlocked, LAST)) base.unlocked = v.unlocked
     if (int(v.best)) base.best = v.best
     if (int(v.wins)) base.wins = v.wins
+    // Original three-stage champions need not play the old finale again.
+    if (base.wins > 0 && base.unlocked === 2) base.unlocked = 3
     const q = v.checkpoint
-    if (q && int(q.stage, base.unlocked) && int(q.area, 3) && int(q.score) && int(q.bestChain)) {
+    if (
+      q &&
+      int(q.stage, base.unlocked) &&
+      int(q.area, DISTRICTS[q.stage].places.length - 1) &&
+      int(q.score) &&
+      int(q.bestChain)
+    ) {
       base.checkpoint = { stage: q.stage, area: q.area, score: q.score, bestChain: q.bestChain }
     }
     for (const key of ['music', 'effects'] as const) if (int(v[key], 100)) base[key] = v[key]
-    for (const key of ['mute', 'shake', 'flashing'] as const)
+    for (const key of ['mute', 'shake', 'flashing', 'dialogue'] as const)
       if (typeof v[key] === 'boolean') base[key] = v[key]
     if (['Auto', 'On', 'Off'].includes(v.touch)) base.touch = v.touch
   } catch {

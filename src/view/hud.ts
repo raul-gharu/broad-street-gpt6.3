@@ -1,6 +1,7 @@
 import { CREW, HERO } from '../rules/districts'
 import { MOVES, rankFor } from '../rules/combat'
 import type { Fight } from '../rules/fight'
+import { script } from '../rules/script'
 
 export function el<T extends HTMLElement = HTMLElement>(selector: string) {
   return document.querySelector<T>(selector)!
@@ -41,7 +42,11 @@ export class Hud {
   private boss = el('#boss')
   private bossBar = el('#boss i')
   private go = el('#go')
-  constructor(f: Fight) {
+  constructor(
+    f: Fight,
+    private story = true
+  ) {
+    el('#sector').replaceChildren(...f.district.places.map(() => document.createElement('i')))
     el('#district-label').textContent = f.district.name
     el<HTMLImageElement>('#boss-face').src = './assets/faces/' + f.district.boss + '.png'
     el('#boss strong').textContent = CREW[f.district.boss].name
@@ -65,9 +70,14 @@ export class Hud {
       this.area = f.area
       document.querySelectorAll('#sector i').forEach((node, i) => node.classList.toggle('done', i <= f.area))
       if (f.area === 0)
-        this.banner(f, f.district.name, 'Stage 0' + (f.stage + 1) + '  /  ' + f.district.time, 105)
-      else if (f.area === 3)
-        this.banner(f, CREW[f.district.boss].name, 'Boss  /  ' + f.district.places[3], 90)
+        this.banner(
+          f,
+          f.district.name,
+          this.story ? script[f.district.boss].lead : 'Stage 0' + (f.stage + 1) + '  /  ' + f.district.time,
+          150
+        )
+      else if (f.area === f.finalZone)
+        this.banner(f, CREW[f.district.boss].name, 'Boss  /  ' + f.district.places[f.area], 90)
       else if (f.area === 2) this.banner(f, f.district.places[2], 'Armed wave  /  Sidearm ready', 85)
       else this.banner(f, f.district.places[f.area], 'Stage 0' + (f.stage + 1), 65)
     }
@@ -91,7 +101,11 @@ export class Hud {
     this.fire.classList.toggle('empty', !f.ammo)
     const boss = f.boss
     this.boss.hidden = !boss
-    if (boss) fill(this.bossBar, boss.hp / boss.max)
+    if (boss) {
+      fill(this.bossBar, boss.hp / boss.max)
+      this.boss.classList.toggle('last', boss.skin === 'voss')
+      set(el('#boss span'), boss.skin === 'voss' ? 'Phase ' + f.round + ' / 3' : 'Boss')
+    }
     const rival = f.target
     this.enemy.hidden = !!boss || !rival || rival.hp <= 0 || rival.boss
     if (rival && !this.enemy.hidden) {

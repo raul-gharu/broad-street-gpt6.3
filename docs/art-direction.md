@@ -1,5 +1,7 @@
 # Broad Street | art notebook
 
+**First Light update:** the geography and character notes below refer to the original three streets. See the [six-stage field notes](first-light.md) for the new route. The current suit uses four stages of dust and damage, without blood, and the current build adds silent portrait cut-ins and an illustrated dawn ending.
+
 The camera sees Birmingham over the course of one evening. The locations are condensed into fictional side-on combat streets, not literal routes. Original paintings and key poses were generated for this title with the host image tool. No game screenshots, film frames, Google map imagery or character sheets from another game were used.
 
 ## Geography

@@ -5,7 +5,6 @@ import {
   GUN_X,
   HERO,
   LOCKS,
-  ROAD,
   TOP,
   W,
   type Drop,
@@ -27,6 +26,7 @@ import {
   sweep,
   tactic,
   tierFor,
+  vossPhase,
   type Input,
   type Key,
   type Move,
@@ -67,6 +67,7 @@ export type Cue = {
     | 'perfect'
     | 'land'
     | 'boss'
+    | 'round'
     | 'clear'
     | 'defeat'
     | 'tell'
@@ -170,6 +171,7 @@ export class Fight {
   area = 0
   wave = 0
   locked = true
+  punish = 0
   score = 0
   combo = 0
   bestChain = 0
@@ -221,9 +223,9 @@ export class Fight {
     for (const [variant, x, y, drop] of this.district.props) {
       if (x > this.cam) this.props.push({ id: this.sequence++, variant, x, y, drop, hp: 2, flash: 0 })
     }
+    this.gunPlaced = this.area >= 2
     if (this.area === 2) {
       this.ammo = this.district.ammo
-      this.gunPlaced = true
     }
     this.spawnWave()
   }
@@ -233,11 +235,18 @@ export class Fight {
   get boss() {
     return this.foes.find((e) => e.boss && e.hp > 0)
   }
+  get finalZone() {
+    return this.district.places.length - 1
+  }
+  get round() {
+    const b = this.boss
+    return b?.skin === 'voss' ? vossPhase(b.hp / b.max) : 1
+  }
   get nextZone() {
     return this.locked ? this.area : this.area + 1
   }
   get go() {
-    return !this.locked && this.area < 3 && !this.outcome
+    return !this.locked && this.area < this.finalZone && !this.outcome
   }
   get target() {
     return this.targetClock > 0 ? this.foes.find((e) => e.id === this.lastTarget) : undefined
@@ -253,7 +262,7 @@ export class Fight {
     this.stop = Math.max(this.stop, ticks)
   }
   private spawnWave() {
-    const stageBoss = this.area === 3
+    const stageBoss = this.area === this.finalZone
     const batch: Foe[] = stageBoss ? [this.district.boss] : this.district.waves[this.area][this.wave]
     const initial = this.tick === 0 && this.area === 0 && this.stage === 0
     for (const [i, skin] of batch.entries()) {
@@ -266,7 +275,7 @@ export class Fight {
       if (!initial && !stageBoss && Math.abs(x - this.player.x) < 140)
         x = this.cam + (x - this.cam > W / 2 ? 67 : W - 92)
       const y = stageBoss ? 411 : initial ? [414, 363][i] : [388, 458, 348, 437][i]
-      const hp = spec.hp + (stageBoss ? 0 : this.stage * 5)
+      const hp = spec.hp + (stageBoss ? 0 : Math.min(14, this.stage * 5))
       const foe: Enemy = {
         ...body(this.sequence++, skin, x, y, hp),
         skin,
@@ -319,6 +328,7 @@ export class Fight {
     if (this.chainClock > 0 && --this.chainClock === 0) this.nextLight = this.nextHeavy = 0
     if (this.dashClock) this.dashClock--
     if (this.active) this.active--
+    if (this.punish) this.punish--
     if (this.targetClock) this.targetClock--
     for (const prop of this.props) if (prop.flash) prop.flash--
     this.stepPlayer(input)
@@ -365,11 +375,11 @@ export class Fight {
     if (this.locked) {
       if (this.foes.some((e) => e.hp > 0)) return
       if (!this.nextWave) {
-        this.nextWave = this.area === 3 ? 1 : 39
+        this.nextWave = this.area === this.finalZone ? 1 : 39
         return
       }
       if (--this.nextWave > 0) return
-      if (this.area === 3) {
+      if (this.area === this.finalZone) {
         this.outcome = 67
         return
       }
@@ -394,7 +404,12 @@ export class Fight {
       this.area++
       this.locked = true
       this.wave = 0
-      if (this.area === 3) this.ammo = 0
+      if (this.area >= 3) this.ammo = 0
+      if (this.stage === 5 && (this.area === 3 || this.area === 5)) {
+        const healed = Math.min(32, p.max - p.hp)
+        p.hp += healed
+        if (healed) this.cue('collect', p, healed, 'Second wind +' + healed)
+      }
       this.lastCheck = { stage: this.stage, area: this.area, score: this.score, bestChain: this.bestChain }
       this.cue('checkpoint', p)
       this.spawnWave()
@@ -588,7 +603,9 @@ export class Fight {
     const p = this.player,
       m = MOVES[id],
       facing = dir(e.x - p.x)
-    const { power, critical } = damage(id, this.combo, !!this.active, this.rand())
+    const { power, critical } = damage(id, this.combo, !!this.active, this.punish ? 0 : this.rand())
+    this.punish = 0
+    const round = vossPhase(e.hp / e.max)
     e.hp = Math.max(0, e.hp - power)
     this.lastHit = id
     this.hits++
@@ -605,6 +622,19 @@ export class Fight {
     e.flash = 5
     this.freeze(e.hp === 0 ? (e.boss ? 12 : 6) : m.stop + (critical ? 2 : 0))
     this.cue('hit', e, power, id, facing, critical, e.z + 79)
+    if (e.skin === 'voss' && e.hp && vossPhase(e.hp / e.max) !== round) {
+      const next = vossPhase(e.hp / e.max)
+      this.cue('round', e, next, next === 2 ? 'No way back' : 'First light')
+      // The break is not a hidden health refill. Both fighters have room to reset.
+      e.vx = facing * 905
+      e.immune = 36
+      e.armoured = e.special = e.cooldown = 0
+      e.move = 'jab'
+      p.immune = Math.max(25, p.immune)
+      p.vx = -facing * 445
+      switchTo(e, 'rest', 42)
+      return
+    }
     if (!e.hp && e.boss) this.rounds.length = 0
     const throwHit = id === 'throw'
     if (throwHit) {
@@ -639,7 +669,8 @@ export class Fight {
       if (p.phase === 'dash' && !this.dodgeReward) {
         this.dodgeReward = true
         this.focus = Math.min(100, this.focus + 15)
-        this.cue('perfect', p, 0, 'Slip +15')
+        this.punish = 90
+        this.cue('perfect', p, 0, 'Slip! Next hit critical')
       }
       return
     }
@@ -788,7 +819,8 @@ export class Fight {
         if (select === 'string' && gap > 180) select = 'burst'
         if (select === 'burst' && vertical > 36) select = null
         if (select) e.special = e.hp / e.max < 0.42 ? 112 : 155
-      } else if (regular) select = ranged ? 'aim' : 'jab'
+      } else if (e.skin === 'wild' && gap < 229 && vertical < 34) select = 'lurch'
+      else if (regular) select = ranged ? 'aim' : 'jab'
       if (select) {
         e.move = select
         e.serial++
@@ -811,8 +843,25 @@ export class Fight {
       p.x - this.cam < 794
     const standOff = ranged ? (gap < 122 ? 72 : 268) : token || e.boss ? spec.reach * 0.76 : spec.reach + 30
     const tx = clamp(p.x + (cross ? e.side : away) * standOff, this.cam + 47, this.cam + W - 47)
-    const ty = clamp(p.y + (cross ? (e.id % 2 ? 68 : -68) : ranged ? 0 : e.offset * 0.5), TOP, BOTTOM)
-    const speed = spec.speed * DT * (e.boss && e.hp / e.max < 0.4 ? 1.25 : 1)
+    const feint = e.skin === 'wild' && gap > 154
+    const ty = clamp(
+      p.y +
+        (feint
+          ? 56 * Math.sin(this.tick / 16 + e.id)
+          : cross
+            ? e.id % 2
+              ? 68
+              : -68
+            : ranged
+              ? 0
+              : e.offset * 0.5),
+      TOP,
+      BOTTOM
+    )
+    const speed =
+      spec.speed *
+      DT *
+      (feint ? ((this.tick + e.id * 13) % 45 < 13 ? 0.28 : 1.58) : e.boss && e.hp / e.max < 0.4 ? 1.25 : 1)
     const sx = e.x,
       sy = e.y
     e.x = approach(e.x, tx, speed)
@@ -844,11 +893,59 @@ export class Fight {
       height = 69
     ) => {
       if (e.struck & bit || Math.abs(p.x - e.x) > range || v > depth || p.z > height) return
-      if ((p.x - e.x) * e.dir < -38 && e.move !== 'slam') return
+      if ((p.x - e.x) * e.dir < -38 && e.move !== 'slam' && e.move !== 'bell') return
       e.struck |= bit
-      this.take(e, power, e.move === 'slam' ? dir(p.x - e.x) : e.dir, fall)
+      this.take(e, power, e.move === 'slam' || e.move === 'bell' ? dir(p.x - e.x) : e.dir, fall)
     }
     switch (e.move) {
+      case 'lurch':
+        if (a < 7) e.x -= e.dir * 4
+        if (a >= 10 && a < 22) {
+          e.x += e.dir * 14
+          strike(1, 81, 31, 11)
+        }
+        break
+      case 'bell':
+        if (a === 0 || a === 42) this.cue('land', e, 5, 'Bell')
+        if (a < 7) strike(1, 143, 79, 15, false, 24)
+        if (a >= 42 && a < 50) strike(2, 239, 110, 21, true, 26)
+        break
+      case 'scissor':
+        if (a < 13) {
+          e.x += e.dir * 17
+          e.y = approach(e.y, p.y, 1.8)
+          strike(1, 98, 34, 14)
+        }
+        if (a === 21) e.dir = dir(p.x - e.x)
+        if (a >= 28 && a < 41) {
+          e.x += e.dir * 13
+          strike(2, 131, 36, 18, true)
+        }
+        if (a % 4 === 0) this.cue('slide', e)
+        break
+      case 'drive':
+        if (a < 22) {
+          e.x += e.dir * 19
+          if (a % 3 === 0) this.cue('slide', e)
+          strike(1, 92, 37, 20, true)
+        }
+        break
+      case 'encore': {
+        // Re-aim only between the three separate, readable lunges.
+        const beat = Math.floor(a / 27),
+          part = a % 27
+        if (beat > 0 && part === 0) {
+          e.dir = dir(p.x - e.x)
+          e.aim = clamp(p.y, TOP, BOTTOM)
+        }
+        if (part < 10) e.y = approach(e.y, e.aim, 4)
+        if (part >= 10 && part < 23) {
+          e.x += e.dir * 17
+          if (part % 3 === 0) this.cue('slide', e)
+          strike(1 << beat, 110, 34, beat === 2 ? 23 : 13, beat === 2)
+        }
+        break
+      }
       case 'jab':
         if (a < 6) {
           e.x += e.dir * (e.skin === 'rush' ? 5 : 2)
@@ -919,6 +1016,9 @@ export class Fight {
       coordinates: 'World pixels, x right, y down (street depth), height up; time in 60Hz ticks',
       mode: this.mode,
       stage: this.stage,
+      zones: this.district.places.length,
+      round: this.round,
+      punish: this.punish,
       area: this.area,
       wave: this.wave,
       tick: this.tick,

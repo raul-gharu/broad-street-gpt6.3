@@ -1,5 +1,5 @@
 {
-  "format": "broad-street/1",
+  "format": "broad-street/2",
   "project": "Broad Street",
   "engine": "Phaser 4.3.0",
   "camera": "960 x 540 fixed. X right. Y street depth, Z over floor. All collisions use src/rules.",
@@ -10,16 +10,145 @@
   "districts": [
     "Handsworth Park",
     "The Bullring",
-    "Digbeth"
+    "Digbeth",
+    "Erdington",
+    "Ladypool Road",
+    "Broad Street"
   ],
   "audio": "src/engine/score.ts: original Web Audio composition, no external samples.",
   "assets": [
+    {
+      "path": "assets/cards/chime.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 33983,
+      "colors": 60,
+      "technical_checks_passed": true,
+      "role": "story cut-in"
+    },
+    {
+      "path": "assets/cards/kade.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 28636,
+      "colors": 60,
+      "technical_checks_passed": true,
+      "role": "story cut-in"
+    },
+    {
+      "path": "assets/cards/king.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 24948,
+      "colors": 60,
+      "technical_checks_passed": true,
+      "role": "story cut-in"
+    },
+    {
+      "path": "assets/cards/ox.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 35167,
+      "colors": 60,
+      "technical_checks_passed": true,
+      "role": "story cut-in"
+    },
+    {
+      "path": "assets/cards/razor.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 28952,
+      "colors": 60,
+      "technical_checks_passed": true,
+      "role": "story cut-in"
+    },
+    {
+      "path": "assets/cards/ria.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 30183,
+      "colors": 60,
+      "technical_checks_passed": true,
+      "role": "story cut-in"
+    },
+    {
+      "path": "assets/cards/sable.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 31101,
+      "colors": 60,
+      "technical_checks_passed": true,
+      "role": "story cut-in"
+    },
+    {
+      "path": "assets/cards/voss.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 28158,
+      "colors": 60,
+      "technical_checks_passed": true,
+      "role": "story cut-in"
+    },
+    {
+      "path": "assets/cast/anchor.png",
+      "width": 768,
+      "height": 544,
+      "bytes": 62230,
+      "colors": 26,
+      "technical_checks_passed": true,
+      "frame": [
+        192,
+        136
+      ],
+      "count": 16,
+      "pivot": [
+        96,
+        128
+      ],
+      "role": "combat animation"
+    },
     {
       "path": "assets/cast/boxer.png",
       "width": 768,
       "height": 544,
       "bytes": 55312,
       "colors": 27,
+      "technical_checks_passed": true,
+      "frame": [
+        192,
+        136
+      ],
+      "count": 16,
+      "pivot": [
+        96,
+        128
+      ],
+      "role": "combat animation"
+    },
+    {
+      "path": "assets/cast/chime.png",
+      "width": 768,
+      "height": 544,
+      "bytes": 91607,
+      "colors": 30,
+      "technical_checks_passed": true,
+      "frame": [
+        192,
+        136
+      ],
+      "count": 16,
+      "pivot": [
+        96,
+        128
+      ],
+      "role": "combat animation"
+    },
+    {
+      "path": "assets/cast/ember.png",
+      "width": 768,
+      "height": 544,
+      "bytes": 48850,
+      "colors": 30,
       "technical_checks_passed": true,
       "frame": [
         192,
@@ -54,8 +183,8 @@
       "path": "assets/cast/hero1.png",
       "width": 1536,
       "height": 816,
-      "bytes": 206007,
-      "colors": 29,
+      "bytes": 205615,
+      "colors": 28,
       "technical_checks_passed": true,
       "frame": [
         192,
@@ -72,8 +201,8 @@
       "path": "assets/cast/hero2.png",
       "width": 1536,
       "height": 816,
-      "bytes": 213740,
-      "colors": 29,
+      "bytes": 210733,
+      "colors": 28,
       "technical_checks_passed": true,
       "frame": [
         192,
@@ -90,14 +219,32 @@
       "path": "assets/cast/hero3.png",
       "width": 1536,
       "height": 816,
-      "bytes": 207969,
-      "colors": 29,
+      "bytes": 201542,
+      "colors": 28,
       "technical_checks_passed": true,
       "frame": [
         192,
         136
       ],
       "count": 48,
+      "pivot": [
+        96,
+        128
+      ],
+      "role": "combat animation"
+    },
+    {
+      "path": "assets/cast/indigo.png",
+      "width": 768,
+      "height": 544,
+      "bytes": 51597,
+      "colors": 28,
+      "technical_checks_passed": true,
+      "frame": [
+        192,
+        136
+      ],
+      "count": 16,
       "pivot": [
         96,
         128
@@ -139,6 +286,24 @@
         92
       ],
       "role": "eleven intact/damaged pairs, then sidearm, med kit and points"
+    },
+    {
+      "path": "assets/cast/jet.png",
+      "width": 768,
+      "height": 544,
+      "bytes": 52005,
+      "colors": 26,
+      "technical_checks_passed": true,
+      "frame": [
+        192,
+        136
+      ],
+      "count": 16,
+      "pivot": [
+        96,
+        128
+      ],
+      "role": "combat animation"
     },
     {
       "path": "assets/cast/king.png",
@@ -213,6 +378,24 @@
       "role": "combat animation"
     },
     {
+      "path": "assets/cast/sable.png",
+      "width": 768,
+      "height": 544,
+      "bytes": 66299,
+      "colors": 28,
+      "technical_checks_passed": true,
+      "frame": [
+        192,
+        136
+      ],
+      "count": 16,
+      "pivot": [
+        96,
+        128
+      ],
+      "role": "combat animation"
+    },
+    {
       "path": "assets/cast/shooter.png",
       "width": 768,
       "height": 544,
@@ -231,6 +414,51 @@
       "role": "combat animation"
     },
     {
+      "path": "assets/cast/voss.png",
+      "width": 768,
+      "height": 544,
+      "bytes": 71808,
+      "colors": 28,
+      "technical_checks_passed": true,
+      "frame": [
+        192,
+        136
+      ],
+      "count": 16,
+      "pivot": [
+        96,
+        128
+      ],
+      "role": "combat animation"
+    },
+    {
+      "path": "assets/cast/wild.png",
+      "width": 768,
+      "height": 544,
+      "bytes": 54215,
+      "colors": 27,
+      "technical_checks_passed": true,
+      "frame": [
+        192,
+        136
+      ],
+      "count": 16,
+      "pivot": [
+        96,
+        128
+      ],
+      "role": "combat animation"
+    },
+    {
+      "path": "assets/faces/chime.png",
+      "width": 112,
+      "height": 112,
+      "bytes": 8157,
+      "colors": 44,
+      "technical_checks_passed": true,
+      "role": "HUD portrait"
+    },
+    {
       "path": "assets/faces/hero0.png",
       "width": 112,
       "height": 112,
@@ -243,7 +471,7 @@
       "path": "assets/faces/hero1.png",
       "width": 112,
       "height": 112,
-      "bytes": 7590,
+      "bytes": 7595,
       "colors": 46,
       "technical_checks_passed": true,
       "role": "HUD portrait"
@@ -252,8 +480,8 @@
       "path": "assets/faces/hero2.png",
       "width": 112,
       "height": 112,
-      "bytes": 7787,
-      "colors": 47,
+      "bytes": 7825,
+      "colors": 46,
       "technical_checks_passed": true,
       "role": "HUD portrait"
     },
@@ -261,8 +489,8 @@
       "path": "assets/faces/hero3.png",
       "width": 112,
       "height": 112,
-      "bytes": 7409,
-      "colors": 47,
+      "bytes": 7366,
+      "colors": 46,
       "technical_checks_passed": true,
       "role": "HUD portrait"
     },
@@ -294,11 +522,47 @@
       "role": "HUD portrait"
     },
     {
+      "path": "assets/faces/ria.png",
+      "width": 112,
+      "height": 112,
+      "bytes": 7741,
+      "colors": 44,
+      "technical_checks_passed": true,
+      "role": "HUD portrait"
+    },
+    {
+      "path": "assets/faces/sable.png",
+      "width": 112,
+      "height": 112,
+      "bytes": 7802,
+      "colors": 42,
+      "technical_checks_passed": true,
+      "role": "HUD portrait"
+    },
+    {
+      "path": "assets/faces/voss.png",
+      "width": 112,
+      "height": 112,
+      "bytes": 6774,
+      "colors": 44,
+      "technical_checks_passed": true,
+      "role": "HUD portrait"
+    },
+    {
       "path": "assets/ui/brush.png",
       "width": 840,
       "height": 156,
       "bytes": 2889,
       "colors": 122,
+      "technical_checks_passed": true,
+      "role": "menu and intermission"
+    },
+    {
+      "path": "assets/ui/dawn.png",
+      "width": 960,
+      "height": 405,
+      "bytes": 326274,
+      "colors": 92,
       "technical_checks_passed": true,
       "role": "menu and intermission"
     },
@@ -337,6 +601,33 @@
       "colors": 82,
       "technical_checks_passed": true,
       "role": "menu and intermission"
+    },
+    {
+      "path": "assets/world/broad-floor.png",
+      "width": 824,
+      "height": 151,
+      "bytes": 84038,
+      "colors": 46,
+      "technical_checks_passed": true,
+      "role": "street texture"
+    },
+    {
+      "path": "assets/world/broad-preview.png",
+      "width": 420,
+      "height": 216,
+      "bytes": 72386,
+      "colors": 83,
+      "technical_checks_passed": true,
+      "role": "stage tile"
+    },
+    {
+      "path": "assets/world/broad.png",
+      "width": 2184,
+      "height": 216,
+      "bytes": 385477,
+      "colors": 271,
+      "technical_checks_passed": true,
+      "role": "landmark panorama"
     },
     {
       "path": "assets/world/bull-floor.png",
@@ -420,6 +711,42 @@
       "role": "cutout dressing"
     },
     {
+      "path": "assets/world/dress11.png",
+      "width": 295,
+      "height": 100,
+      "bytes": 11737,
+      "colors": 32,
+      "technical_checks_passed": true,
+      "role": "cutout dressing"
+    },
+    {
+      "path": "assets/world/dress12.png",
+      "width": 253,
+      "height": 144,
+      "bytes": 14722,
+      "colors": 32,
+      "technical_checks_passed": true,
+      "role": "cutout dressing"
+    },
+    {
+      "path": "assets/world/dress13.png",
+      "width": 181,
+      "height": 58,
+      "bytes": 4502,
+      "colors": 32,
+      "technical_checks_passed": true,
+      "role": "cutout dressing"
+    },
+    {
+      "path": "assets/world/dress14.png",
+      "width": 122,
+      "height": 150,
+      "bytes": 10379,
+      "colors": 32,
+      "technical_checks_passed": true,
+      "role": "cutout dressing"
+    },
+    {
       "path": "assets/world/dress2.png",
       "width": 157,
       "height": 136,
@@ -492,6 +819,60 @@
       "role": "cutout dressing"
     },
     {
+      "path": "assets/world/erd-floor.png",
+      "width": 824,
+      "height": 151,
+      "bytes": 94638,
+      "colors": 46,
+      "technical_checks_passed": true,
+      "role": "street texture"
+    },
+    {
+      "path": "assets/world/erd-preview.png",
+      "width": 420,
+      "height": 216,
+      "bytes": 62619,
+      "colors": 83,
+      "technical_checks_passed": true,
+      "role": "stage tile"
+    },
+    {
+      "path": "assets/world/erd.png",
+      "width": 1552,
+      "height": 216,
+      "bytes": 248484,
+      "colors": 188,
+      "technical_checks_passed": true,
+      "role": "landmark panorama"
+    },
+    {
+      "path": "assets/world/lady-floor.png",
+      "width": 824,
+      "height": 151,
+      "bytes": 75880,
+      "colors": 46,
+      "technical_checks_passed": true,
+      "role": "street texture"
+    },
+    {
+      "path": "assets/world/lady-preview.png",
+      "width": 420,
+      "height": 216,
+      "bytes": 62020,
+      "colors": 83,
+      "technical_checks_passed": true,
+      "role": "stage tile"
+    },
+    {
+      "path": "assets/world/lady.png",
+      "width": 1552,
+      "height": 216,
+      "bytes": 251698,
+      "colors": 188,
+      "technical_checks_passed": true,
+      "role": "landmark panorama"
+    },
+    {
       "path": "assets/world/park-floor.png",
       "width": 824,
       "height": 151,
@@ -515,6 +896,15 @@
       "height": 216,
       "bytes": 331928,
       "colors": 111,
+      "technical_checks_passed": true,
+      "role": "landmark panorama"
+    },
+    {
+      "path": "assets/world/sunrise.png",
+      "width": 728,
+      "height": 216,
+      "bytes": 115681,
+      "colors": 83,
       "technical_checks_passed": true,
       "role": "landmark panorama"
     }

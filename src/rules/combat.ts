@@ -89,7 +89,23 @@ export function damage(id: Move, chain: number, focused: boolean, roll: number) 
   )
   return { critical, power }
 }
-export type Tactic = 'jab' | 'aim' | 'charge' | 'slam' | 'slash' | 'counter' | 'burst' | 'roll' | 'string'
+export type Tactic =
+  | 'jab'
+  | 'aim'
+  | 'charge'
+  | 'slam'
+  | 'slash'
+  | 'counter'
+  | 'burst'
+  | 'roll'
+  | 'string'
+  | 'lurch'
+  | 'bell'
+  | 'scissor'
+  | 'drive'
+  | 'encore'
+
+export const vossPhase = (ratio: number) => (ratio > 2 / 3 ? 1 : ratio > 1 / 3 ? 2 : 3)
 export type Intel = {
   gap: number
   vertical: number
@@ -100,6 +116,15 @@ export type Intel = {
 }
 /** Utility is scored once, before the tell. It cannot change inside a wind-up. */
 export function tactic(boss: Boss, s: Intel): Tactic {
+  if (boss === 'chime') return s.gap > 224 || s.previous === 'bell' ? 'charge' : 'bell'
+  if (boss === 'sable')
+    return s.pressure > 2 && s.gap < 132 && s.previous !== 'counter' ? 'counter' : 'scissor'
+  if (boss === 'voss') {
+    const phase = vossPhase(s.hp)
+    if (phase === 3 && s.previous !== 'encore') return 'encore'
+    if (phase >= 2 && s.previous !== 'scissor' && s.gap < 265) return 'scissor'
+    return s.gap < 146 && s.pressure > 2 && s.previous !== 'counter' ? 'counter' : 'drive'
+  }
   const close = clamp(1 - s.gap / 260, 0, 1),
     clear = clamp(1 - s.vertical / 75, 0, 1)
   const urgent = 1 - s.hp,
@@ -133,6 +158,11 @@ export const TELLS: Record<Tactic, [string, number, number]> = {
   burst: ['Triple burst', 51, 37],
   roll: ['Slip away', 28, 22],
   string: ['Three-piece', 32, 46],
+  lurch: ['Feint', 33, 31],
+  bell: ['Double toll', 52, 68],
+  scissor: ['Switchback', 39, 48],
+  drive: ['Overdrive', 40, 34],
+  encore: ['Last word', 48, 81],
 }
 export function approach(v: number, target: number, by: number) {
   return v + clamp(target - v, -by, by)

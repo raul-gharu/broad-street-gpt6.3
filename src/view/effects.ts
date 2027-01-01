@@ -116,13 +116,11 @@ export class Impacts {
         this.fragments(x, y, 0xfff4d3, heavy ? 12 : 6, heavy ? 10 : 7, 0, e.dir)
         if (e.crit) this.pop(x, y - 68, 'Critical', '#ffdd47')
         if (heavy) this.rings.push({ x, y, t: 0, c })
-        // The dark-matte decals sit on the floor, never on the camera.
-        for (let i = 0; i < (heavy ? 9 : 4); i++) {
+        // Faint shoe scuffs, rather than blood.
+        for (let i = 0; i < (heavy ? 3 : 1); i++) {
           const px = x + (this.roll() - 0.5) * 75 + e.dir * 17,
             py = clamp(e.y + this.roll() * 14 - 8, TOP, BOTTOM)
-          this.paint
-            .fillStyle(i % 2 ? 0x76122c : 0x9e1c22, 0.76)
-            .fillEllipse(px, py, 3 + this.roll() * 10, 1 + this.roll() * 4)
+          this.paint.fillStyle(0x141521, 0.38).fillEllipse(px, py, 9 + this.roll() * 14, 1 + this.roll() * 2)
         }
         break
       }
@@ -199,12 +197,19 @@ export class Impacts {
       b.lineStyle(2, tint, 0.72).lineBetween(x, y, target, y)
       b.fillStyle(tint, 0.11).fillRect(d > 0 ? x : target, y - 24, 748, 48)
     }
-    if (e.move === 'charge' || e.move === 'slash') {
-      const dist = e.move === 'charge' ? 490 : 398
+    if (['charge', 'slash', 'drive', 'scissor', 'encore', 'lurch'].includes(e.move)) {
+      const dist =
+        e.move === 'charge' || e.move === 'drive'
+          ? 490
+          : e.move === 'lurch'
+            ? 232
+            : e.move === 'encore' || e.move === 'scissor'
+              ? 325
+              : 398
       const left = d > 0 ? x : x - dist
       b.fillStyle(RED, 0.16 + t * 0.13).fillRect(left, y - 38, dist, 76)
       b.lineStyle(2, 0xffb649, 0.9).strokeRect(left, y - 38, dist, 76)
-      for (let j = 1; j < 6; j++) {
+      for (let j = 1; j * 59 < dist - 43; j++) {
         const tail = x + d * (j * 59 + t * 34)
         b.lineStyle(3, 0xffdb7b, 0.66)
           .lineBetween(tail, y - 13, tail + d * 13, y)
@@ -215,6 +220,22 @@ export class Impacts {
       b.fillStyle(tint, 0.15 + t * 0.16).fillEllipse(x, y, 368, 209)
       b.lineStyle(2, 0xffbf66, 0.94).strokeEllipse(x, y, 368, 209)
       b.lineStyle(3, RED, 0.95).strokeEllipse(x, y, 368 * t, 209 * t)
+    }
+    if (e.move === 'bell') {
+      b.fillStyle(tint, 0.12).fillEllipse(x, y, 286, 158)
+      b.lineStyle(3, 0xffc150, 0.92).strokeEllipse(x, y, 286 * t, 158 * t)
+      b.lineStyle(2, RED, 0.94).strokeEllipse(x, y, 478, 220)
+    }
+    // Last few ticks of the tell: a four-point flare, with no screen flash.
+    if (t > 0.73 && e.phase === 'tell') {
+      const u = x + e.dir * 46,
+        v = y - z + 39,
+        size = (t - 0.73) * 48 + 4
+      g.fillStyle(0xffedac, 0.95)
+        .fillTriangle(u - size, v, u + size, v, u, v - size * 0.26)
+        .fillTriangle(u - size, v, u + size, v, u, v + size * 0.26)
+        .fillTriangle(u, v - size, u, v + size, u - size * 0.23, v)
+        .fillTriangle(u, v - size, u, v + size, u + size * 0.23, v)
     }
     if (e.move === 'counter') {
       g.lineStyle(4, CYAN, 0.95)
@@ -232,6 +253,13 @@ export class Impacts {
     let idx = 0
     for (const e of f.foes) {
       if (e.hp === 0) continue
+      if (e.phase === 'strike' && e.move === 'bell' && e.age < 43) {
+        const t = e.age / 42
+        this.back.lineStyle(3, 0xffffbe, 0.95).strokeEllipse(e.x, e.y, 478 * t, 220 * t)
+        this.back.lineStyle(3, RED, 0.85).strokeEllipse(e.x, e.y, 478, 220)
+      }
+      if (e.phase === 'strike' && e.move === 'encore' && e.age % 27 < 10)
+        this.back.lineStyle(5, 0xff6222, 0.76).lineBetween(e.x, e.aim, e.x + e.dir * 324, e.aim)
       if (e.phase === 'tell' || (e.phase === 'strike' && e.move === 'counter')) this.warning(e, idx++)
       if (!e.boss && e.hp < e.max && e.phase !== 'tell' && e.phase !== 'down') {
         g.fillStyle(0x070b18, 0.87).fillRect(e.x - 25, e.y - 153, 50, 6)

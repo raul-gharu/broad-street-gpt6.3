@@ -1,6 +1,31 @@
-# Broad Street | release checks
+# Broad Street: First Light | release checks
 
-## Acceptance route
+## Six-stage build, 1 January 2027
+
+Both the standalone production build and the session-only embedded build passed the Chromium route in [the browser runner](../tests/play.mjs). The route uses actual keyboard and multi-touch events, a readable game snapshot and the manual clock. It does not edit the fighter, the save, the unlocks or the enemy state. A separate live-clock pass exercises real-time movement, audio, combat, pause and restart. The numbers below describe an automated input policy, not a difficulty rating or a hardware benchmark.
+
+| Stage | Arenas | Boss defeated | Health left | Cumulative score |
+| :-- | --: | :-- | --: | --: |
+| Handsworth Park | 4 | Rook | 92 | 28,000 |
+| The Bullring | 4 | Switch | 100 | 64,786 |
+| Digbeth | 4 | Kiln | 75 | 106,090 |
+| Erdington | 4 | Chime | 95 | 142,503 |
+| Ladypool Road | 4 | Sable | 86 | 180,399 |
+| Broad Street | 6 | Voss, phases 1–3 | 112 | 244,411 |
+
+- **Build and art:** 19 passing rules and pose tests. TypeScript, both Vite builds, 79 paired art exports and all six parallax bounds passed. The additional 1024 × 600 smoke runner completed 15 steps without error.
+- **Display:** native Chromium fullscreen from the title, exit using the in-fight button. The embed used the expanded viewport without calling the fullscreen API. The 375 × 812 emulation kept a visual viewport scale of 1 after nine successive taps and a two-finger spread.
+- **Touch:** simultaneous stick and attack registered a combo, followed by jump kick, dash, pause, restart and layout switching. Eight further layout checks ranged from 320 × 568 to 1024 × 768. The tests checked for the HUD covering the stage name or buttons and the movement stick or attacks covering the canvas. These are emulated contacts. Physical iPhone and Android testing is still needed.
+- **Narrative:** six pre-boss cards opened. Attacks and timers did not progress while a card was visible. Next, Skip, Escape and Enter were checked, as were both portrait and landscape dialogue layouts. The final screen uses a separate illustration of the gym.
+- **Progress:** every suit tier, Focus, firing, all six unlocks, defeat and retry. Fresh profiles show five locked stages. The standalone profile persisted across a reload, whereas the embedded build only kept its state within the session. Original completion records, corrupt saves and valid arena bounds are covered by [rules tests](../tests/rules.test.ts).
+
+Reproduce with `npm ci`, `npm test`, `npm run build`, `npm run preview` and, in a second terminal, `npm run qa`. Use `npm run qa -- https://raul-gharu.github.io/broad-street-gpt6.3/` for the [hosted game](https://raul-gharu.github.io/broad-street-gpt6.3/). For the embed run `npm run build:preview`, serve with `npm run preview -- --outDir preview --port 4174` and test with `EMBED=1 QA_DIR=output/embed npm run qa -- http://127.0.0.1:4174/`.
+
+![All six districts after completing the campaign](screens/all-open.webp)
+
+## Historical notes: original three-stage release, 30 December 2026
+
+### Acceptance route
 
 The tests play the same application as the player. The automated campaign uses the optional `?clock=manual` driver to advance fixed ticks between keyboard events. It reads the public text snapshot, not Phaser internals. It never assigns health, score, progress, enemy state or stage access. Actual timing and the audio unlock are checked in a separate live-clock run.
 
@@ -36,7 +61,7 @@ The embedded build was checked separately. Movement, a three-hit string, audio a
 - The paused menu was too wide on narrow phones. Its grid is now bounded to the screen.
 - A CSS-relative URL appeared successful on a single-page server but returned HTML instead of the end art. The release uses a document-relative absolute URL and tests decode both illustrations.
 
-## Reproduce
+### Reproduce
 
 ```sh
 npm ci

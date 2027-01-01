@@ -7,6 +7,7 @@ const output = process.env.QA_DIR ?? 'output/browser'
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({ channel: 'chromium', headless: true })
 const errors = []
+const embedded = process.env.EMBED === '1'
 const enter = async (page, url) => {
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text())
@@ -33,7 +34,10 @@ const shot = async (p, name) => {
       const image = new Image()
       image.src = src
       await image.decode()
-      return image.naturalWidth === 960 && image.naturalHeight === 270
+      return (
+        image.naturalWidth === 960 &&
+        image.naturalHeight === (el.parentElement.classList.contains('sunrise') ? 405 : 270)
+      )
     })
     assert(ok, 'closing illustration did not decode')
   }
@@ -73,7 +77,7 @@ async function real() {
   await p.keyboard.press('ArrowDown')
   await p.keyboard.press('Enter')
   await mode(p, 'stages')
-  assert.equal(await p.locator('.stage-tile:disabled').count(), 2)
+  assert.equal(await p.locator('.stage-tile:disabled').count(), 5)
   await shot(p, 'select')
   await p.keyboard.press('Escape')
   await p.click('[data-choice="help"]')
@@ -82,13 +86,34 @@ async function real() {
   await p.click('[data-choice="settings"]')
   await p.click('[data-choice="shake"]')
   await p.click('[data-choice="flash"]')
+  await p.click('[data-choice="dialogue"]')
+  assert.equal((await snap(p)).dialogue, false)
+  await p.click('[data-choice="dialogue"]')
+  assert.equal((await snap(p)).dialogue, true)
+  for (const id of ['music', 'effects']) {
+    const slider = p.locator('#' + id),
+      before = await slider.inputValue()
+    await slider.press('ArrowLeft')
+    assert.notEqual(await slider.inputValue(), before)
+    await slider.press('ArrowRight')
+    assert.equal(await slider.inputValue(), before)
+  }
   await p.click('[data-choice="mute"]')
   assert((await snap(p)).mute)
   await shot(p, 'settings')
   await p.keyboard.press('m')
   await p.click('#back')
+  await p.bringToFront()
+  await p.click('#full')
+  await p.waitForSelector('#full[aria-pressed=true]', { timeout: 4000 })
+  const native = await p.evaluate(() => !!document.fullscreenElement)
+  if (embedded) assert.equal(native, false)
+  console.log('Display toggle:', native ? 'native fullscreen' : 'expanded viewport')
   await p.click('#start')
   await mode(p, 'fighting')
+  await p.click('#fight-full')
+  await p.waitForSelector('#fight-full[aria-pressed=false]', { timeout: 4000 })
+  assert.equal(await p.evaluate(() => !!document.fullscreenElement), false)
   await p.waitForFunction(() => JSON.parse(window.render_game_to_text()).tick > 2)
   const before = await snap(p)
   await p.keyboard.down('ArrowRight')
@@ -107,6 +132,10 @@ async function real() {
   await mode(p, 'paused')
   const frozen = await snap(p)
   await shot(p, 'pause')
+  await p.click('[data-choice=guide]')
+  await mode(p, 'paused-help')
+  await p.click('#back')
+  await mode(p, 'paused')
   await p.keyboard.press('j')
   assert.equal((await snap(p)).tick, frozen.tick)
   await p.click('[data-choice="resume"]')
@@ -117,9 +146,10 @@ async function real() {
   await p.keyboard.press('Escape')
   await p.click('[data-choice="quit"]')
   await mode(p, 'title')
+  assert.equal((await p.textContent('#start')).trim(), 'Continue')
   await p.reload()
   await mode(p, 'title')
-  assert.equal((await p.textContent('#start')).trim(), 'Continue')
+  assert.equal((await p.textContent('#start')).trim(), embedded ? 'Start game' : 'Continue')
   await p.click('#start')
   await mode(p, 'fighting')
   const sample = await p.evaluate(async () => {
@@ -173,6 +203,21 @@ async function mobile() {
   const act = await snap(p)
   assert(act.hits > 1, 'expected sustained touchscreen attack')
   await shot(p, 'phone-combo')
+  const viewportScale = () => p.evaluate(() => window.visualViewport.scale)
+  const startScale = await viewportScale()
+  for (let i = 0; i < 9; i++) await p.tap('[data-hit="light"]')
+  await drag('touchStart', [
+    { x: 148, y: 359 },
+    { x: 234, y: 359 },
+  ])
+  for (let i = 1; i <= 5; i++)
+    await drag('touchMove', [
+      { x: 148 - 22 * i, y: 359 },
+      { x: 234 + 22 * i, y: 359 },
+    ])
+  await drag('touchEnd', [])
+  assert.equal(await viewportScale(), startScale)
+  console.log('Zoom after rapid taps and two-finger spread:', await viewportScale())
   await p.tap('#pause-button')
   await mode(p, 'paused')
   await fit(p, ['.panel', '#back'])
@@ -196,6 +241,40 @@ async function mobile() {
   assert.equal((await snap(p)).touch, false)
   await p.tap('#touch-switch')
   assert.equal((await snap(p)).touch, true)
+  for (const [width, height] of [
+    [320, 568],
+    [360, 740],
+    [390, 844],
+    [740, 360],
+    [768, 1024],
+    [1024, 768],
+    [932, 430],
+    [844, 390],
+  ]) {
+    await size(p, width, height)
+    await fit(p, [
+      '#playerhud',
+      '#in-game-tools',
+      '#controls',
+      '#stick',
+      '#district',
+      'canvas',
+      '#fight-full',
+    ])
+    const overlap = await p.evaluate(() => {
+      const rect = (s) => document.querySelector(s).getBoundingClientRect()
+      const touching = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+      return [
+        ['#playerhud', '#in-game-tools'],
+        ['#playerhud', '#district'],
+        ['#controls', '#stick'],
+        ['#controls', 'canvas'],
+        ['#stick', 'canvas'],
+        ['#in-game-tools', '#district'],
+      ].filter(([a, b]) => touching(rect(a), rect(b)))
+    })
+    assert.deepEqual(overlap, [], width + 'x' + height + ' ' + JSON.stringify(overlap))
+  }
   console.log('Touch: movement, multitouch combo, restart, jump kick, dash, toggle and rotation passed')
   await ctx.close()
 }
@@ -230,7 +309,7 @@ async function campaign() {
         ks.add(k)
       }
   }
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < 6; s++) {
     const stages = new Set(),
       tiers = new Set()
     let gun = false,
@@ -238,9 +317,40 @@ async function campaign() {
       chief = false,
       iteration = 0,
       stageInputs = 0
-    let prevStage = -1
+    let prevStage = -1,
+      dialogue = false
+    const phases = new Set()
     while (iteration++ < 1550) {
       const v = await snap(p)
+      if (v.mode === 'dialogue') {
+        assert.equal(dialogue, false)
+        dialogue = true
+        await buttons([])
+        await p.locator('#line-face').evaluate((el) => el.decode())
+        await fit(p, ['#line-face', '#line-name', '#line-words', '#skip-lines', '#next-line'])
+        await capture('talk-' + s)
+        await advance(p, 90)
+        assert.equal((await snap(p)).tick, v.tick)
+        if (s === 3 || s === 4) {
+          const [w, h] = s === 3 ? [375, 812] : [844, 390]
+          await size(p, w, h)
+          await fit(p, ['#line-face', '#line-name', '#line-words', '#skip-lines', '#next-line'])
+          await capture('talk-mobile-' + s)
+          await size(p, 1280, 720)
+        }
+        if (s === 0) await p.keyboard.press('Escape')
+        else {
+          await p.click('#next-line')
+          assert.notEqual((await snap(p)).line, v.line)
+          if (s === 5) {
+            await capture('voss-confession')
+            await p.keyboard.press('Enter')
+            await p.keyboard.press('Enter')
+          } else await p.click('#skip-lines')
+        }
+        await mode(p, 'fighting')
+        continue
+      }
       if (v.mode !== 'fighting') break
       assert.equal(v.stage, s)
       const h = v.player
@@ -257,7 +367,11 @@ async function campaign() {
         console.log('Stage', s + 1, 'zone', v.area + 1, 'hp', h.hp, 'tick', v.tick)
         prevStage = v.area
       }
-      if (v.foes.some((e) => e.boss)) chief = true
+      if (v.foes.some((e) => e.boss)) {
+        chief = true
+        phases.add(v.round)
+        if (s === 5 && v.round > 1) await capture('final-phase-' + v.round)
+      }
       if (v.focusTime > 0) focus = true
       if (v.go) {
         want.push('ArrowRight')
@@ -274,10 +388,14 @@ async function campaign() {
       if (v.tier === 3 && s === 0) await capture('tier-three')
       if (v.focusTime > 0 && v.focusTime < 376 && s === 0) await capture('focus')
       if (v.area === 0 && v.tick > 107) await capture('enter-' + s)
-      if (v.area === 2 && v.ammo && v.foes.some((e) => e.intent === 'aim' && e.phase === 'tell'))
+      if (
+        v.area === 2 &&
+        v.ammo &&
+        ((s === 3 && v.wave === 1) || v.foes.some((e) => e.intent === 'aim' && e.phase === 'tell'))
+      )
         await capture('fire-' + s)
-      if (v.area === 3 && v.foes.some((e) => e.boss && e.phase === 'tell' && e.age > 9))
-        await capture('boss-' + s)
+      if (s === 5 && v.area >= 3 && v.area <= 4) await capture('stretch-' + v.area)
+      if (v.foes.some((e) => e.boss && e.phase === 'tell' && e.age > 9)) await capture('boss-' + s)
       if (v.go && v.area === 0 && s === 0) await capture('go')
       await buttons(want)
       stageInputs++
@@ -303,22 +421,24 @@ async function campaign() {
       { gun, chief, focus, stageInputs }
     )
     assert.equal(end.mode, 'clear', JSON.stringify(end))
-    assert.equal(stages.size, 4)
+    assert.equal(stages.size, s === 5 ? 6 : 4)
+    assert(dialogue)
+    if (s === 5) assert.deepEqual([...phases], [1, 2, 3])
     assert(tiers.has(0) && tiers.has(3) && focus && gun && chief)
     hp.push(end.player.hp)
     points.push(end.score)
-    if (s < 2) {
+    if (s < 5) {
       await p.click('[data-choice=next]')
       await mode(p, 'fighting')
       assert.equal((await snap(p)).tier, 0)
     }
   }
   const res = await snap(p)
-  assert(res.highScore >= points[2])
-  assert.equal(res.stageUnlocked, 2)
+  assert(res.highScore >= points[5])
+  assert.equal(res.stageUnlocked, 5)
   await p.click('[data-choice="quit"]')
   await atHomeAndVerify(p)
-  await p.click('[data-choice=stage2]')
+  await p.click('[data-choice=stage5]')
   await mode(p, 'fighting')
   for (let i = 0; i < 70 && (await snap(p)).mode === 'fighting'; i++) await advance(p, 89)
   await mode(p, 'defeat')
@@ -326,12 +446,12 @@ async function campaign() {
   await p.click('[data-choice=checkpoint]')
   await advance(p, 4)
   assert.equal((await snap(p)).player.hp, 160)
-  console.log('Campaign, score persistence, unlocks, KO and retry passed.', { moves: [...moves], hp, points })
+  console.log('Campaign, unlocks, KO and retry passed.', { moves: [...moves], hp, points })
   await ctx.close()
 }
 async function atHomeAndVerify(p) {
   await mode(p, 'title')
-  await p.reload()
+  if (!embedded) await p.reload()
   await mode(p, 'title')
   await p.click('[data-choice=stages]')
   assert.equal(await p.locator('.stage-tile:disabled').count(), 0)

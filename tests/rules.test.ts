@@ -13,7 +13,7 @@ import {
   type Input,
   type Key,
 } from '../src/rules/combat.ts'
-import { DISTRICTS, LOCKS, BOTTOM, TOP } from '../src/rules/districts.ts'
+import { DISTRICTS, LOCKS, BOTTOM, TOP, costume } from '../src/rules/districts.ts'
 import { decode, fresh } from '../src/rules/profile.ts'
 import { deadzone } from '../src/engine/control.ts'
 function tap(f: Fight, k: Key, x = 0, y = 0) {
@@ -164,17 +164,67 @@ export function choose(f: Fight): Input {
   }
   return { x, y, held, pressed }
 }
-for (const stage of [0, 1, 2])
+test('old winners reach Erdington, mid-run checkpoints survive and finale saves validate by district', () => {
+  const v1 = {
+    version: 1,
+    best: 103401,
+    wins: 1,
+    unlocked: 2,
+    checkpoint: { stage: 1, area: 2, score: 701, bestChain: 7 },
+  }
+  const p = decode(JSON.stringify(v1))
+  assert.equal(p.unlocked, 3)
+  assert.equal(p.best, 103401)
+  assert.deepEqual(p.checkpoint, v1.checkpoint)
+  assert.equal(p.dialogue, true)
+  const last = { ...v1, unlocked: 5, checkpoint: { ...v1.checkpoint, stage: 5, area: 5 }, dialogue: false }
+  const q = decode(JSON.stringify(last))
+  assert.equal(q.checkpoint?.area, 5)
+  assert.equal(q.dialogue, false)
+  assert.equal(
+    decode(JSON.stringify({ ...last, checkpoint: { ...last.checkpoint, stage: 4 } })).checkpoint,
+    null
+  )
+})
+test('unique casts and every arena restart from a legal entrance', () => {
+  assert.equal(DISTRICTS.length, 6)
+  assert.equal(new Set(DISTRICTS.map((d) => d.boss)).size, 6)
+  for (const [stage, d] of DISTRICTS.entries()) {
+    assert.equal(d.places.length, d.waves.length)
+    for (const [area] of d.places.entries()) {
+      const f = new Fight({ stage, area, score: 61, bestChain: 3 })
+      assert.equal(f.cam, LOCKS[area])
+      assert.equal(f.foes.length > 0, true)
+      assert.equal(f.ammo, area === 2 ? d.ammo : 0)
+      assert.equal(!!f.boss, area === d.places.length - 1)
+    }
+  }
+  assert.deepEqual(
+    new Set(DISTRICTS[4].waves.flat(2).map((role) => costume(4, role))),
+    new Set(['ember', 'jet', 'anchor', 'indigo'])
+  )
+})
+test('signature patterns change with the Voss health phase', () => {
+  const q = { gap: 175, vertical: 0, hp: 1, pressure: 0, previous: 'jab' as const, step: 0 }
+  assert.equal(tactic('chime', q), 'bell')
+  assert.equal(tactic('sable', q), 'scissor')
+  assert.equal(tactic('voss', q), 'drive')
+  assert.equal(tactic('voss', { ...q, hp: 0.5 }), 'scissor')
+  assert.equal(tactic('voss', { ...q, hp: 0.2 }), 'encore')
+})
+for (const stage of DISTRICTS.keys())
   test('finish ' + DISTRICTS[stage].name + ' from spawn without state overrides', () => {
     const f = new Fight({ stage, area: 0, bestChain: 0, score: 0 })
     let used = false,
       focus = false,
       topTier = 0,
       boss = false
-    const zones = new Set<number>()
+    const zones = new Set<number>(),
+      rounds = new Set<number>()
     for (let i = 0; i < 60 * 160 && f.mode === 'fighting'; i++) {
       f.step(choose(f))
       zones.add(f.area)
+      if (f.boss) rounds.add(f.round)
       if (f.lastHit === 'shot' || f.lastHit === 'execute') used = true
       if (f.active) focus = true
       if (f.boss) boss = true
@@ -182,8 +232,9 @@ for (const stage of [0, 1, 2])
       f.events.length = 0
     }
     assert.equal(f.mode, 'clear', JSON.stringify(f.snapshot()))
-    assert.equal(f.cam, LOCKS[3])
-    assert.equal(zones.size, 4)
+    assert.equal(f.cam, LOCKS[f.finalZone])
+    assert.equal(zones.size, stage === 5 ? 6 : 4)
+    if (stage === 5) assert.deepEqual([...rounds], [1, 2, 3])
     assert.ok(used && focus && boss)
     assert.equal(topTier, 3)
   })

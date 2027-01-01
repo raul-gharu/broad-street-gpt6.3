@@ -28,6 +28,33 @@ const arrangements = [
     bass: [0, -1, 12, 0, -1, 7, -1, 0, 0, -1, 12, -1, 13, -1, 7, 12],
     lead: [36, 31, 36, 37, 27, 31, 34, 31],
   },
+  {
+    // Tower clock: a half-time break with a decaying pair of chimes.
+    bpm: 114,
+    bars: [35, 35, 42, 38, 35, 35, 33, 30],
+    kick: [0, 3, 6, 10, 14],
+    snare: [8, 15],
+    bass: [0, -1, -1, 7, -1, 0, 12, -1, -1, 7, -1, 12, 0, -1, 3, -1],
+    lead: [31, 27, 24, 31, 39, 36, 34, 31],
+  },
+  {
+    // Kitchen: clipped, answering 3+3+2 figures.
+    bpm: 132,
+    bars: [40, 38, 36, 35, 40, 43, 38, 35],
+    kick: [0, 6, 8, 11, 14],
+    snare: [4, 7, 12],
+    bass: [0, -1, 12, 0, -1, -1, 7, -1, 0, -1, 7, 12, -1, -1, 15, -1],
+    lead: [36, 39, 38, 31, 34, 36, 31, 27],
+  },
+  {
+    // First Light: reprise the park interval, then open it into a major sixth.
+    bpm: 144,
+    bars: [38, 34, 41, 36, 38, 34, 36, 38],
+    kick: [0, 4, 8, 10, 12],
+    snare: [4, 12, 14],
+    bass: [0, 12, -1, 7, 0, -1, 12, -1, 7, 12, 19, -1, 0, 12, -1, 7],
+    lead: [24, 31, 34, 36, 39, 43, 45, 43],
+  },
 ]
 const hz = (n: number) => 440 * 2 ** ((n - 69) / 12)
 export class Score {
@@ -41,6 +68,7 @@ export class Score {
   private track = -1
   private timer = 0
   private boss = false
+  private phase = 1
   private paused = false
   constructor(private options: Profile) {}
   get state() {
@@ -131,7 +159,7 @@ export class Score {
     const now = this.ctx.currentTime
     if (this.next < now - 0.25) this.next = now + 0.01
     const theme = arrangements[this.track],
-      d = 15 / theme.bpm
+      d = 15 / (theme.bpm + 4 * (this.phase - 1))
     while (this.next < now + 0.12) {
       const n = this.beat % 16,
         bar = Math.floor(this.beat / 16) % 8
@@ -149,6 +177,18 @@ export class Score {
       if (n % 2 === 0 || this.boss || bar % 4 === 3)
         this.note(at, 10400, 7000, n % 4 === 2 ? 0.122 : 0.054, n % 4 === 0 ? 0.08 : 0.135, 'noise', true)
       const step = theme.bass[n]
+      if (this.track === 3 && (n === 0 || n === 9)) {
+        const chime = hz(root + (n === 0 ? 43 : 39))
+        this.note(at, chime, chime, 1.5, 0.085, 'sine', true)
+        this.note(at, chime * 2.02, chime * 2.04, 0.45, 0.035, 'sine', true)
+      }
+      if (this.track === 4 && [0, 3, 6, 8, 11, 14].includes(n))
+        this.note(at, 534, 149, 0.115, 0.15, 'triangle', true)
+      if (this.phase > 1 && n % 4 === 2) {
+        const echo = hz(root + theme.lead[n / 2] + 12)
+        this.note(at, echo, echo, d * 2.2, 0.046, 'sine', true)
+      }
+      if (this.phase === 3 && n % 4 === 3) this.note(at, 183, 81, 0.082, 0.24, 'triangle', true)
       if (step >= 0) {
         const b = hz(root + step)
         this.note(at, b, b, 0.27, 0.28, 'triangle', true)
@@ -173,6 +213,7 @@ export class Score {
   start(stage: number) {
     this.stop()
     this.track = stage
+    this.phase = 1
     this.boss = false
     this.paused = false
     this.beat = 0
@@ -201,6 +242,11 @@ export class Score {
     const t = this.ctx.currentTime,
       v = 0.94 + Math.random() * 0.12
     switch (e.kind) {
+      case 'round':
+        this.phase = e.power
+        for (let i = 0; i < 3; i++)
+          this.note(t + i * 0.082, 220 * (i + 1), 223 * (i + 1), 0.62, 0.14, 'triangle')
+        break
       case 'boss':
         this.boss = true
         for (const n of [55, 82.4, 110, 165])

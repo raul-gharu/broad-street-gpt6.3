@@ -1,5 +1,6 @@
 import './ui.css'
 import './game.css'
+import './first-light.css'
 import Phaser from 'phaser'
 import {
   ArrowDown,
@@ -22,7 +23,10 @@ import {
   Zap,
   createElement,
 } from 'lucide'
-import { W, H, DISTRICTS } from './rules/districts'
+import { W, H, DISTRICTS, LAST } from './rules/districts'
+import { script } from './rules/script'
+import { Reading } from './view/reading'
+import { guardGestures, nativeFull, supportsFull, toggleNative, watchDisplay } from './view/display'
 import { Fight, type Cue } from './rules/fight'
 import { loadProfile, save, type Checkpoint } from './rules/profile'
 import { Controls } from './engine/control'
@@ -64,6 +68,7 @@ const ui = el('#cabinet'),
   home = el('#home')
 const profile = loadProfile(),
   audio = new Score(profile),
+  reading = new Reading(),
   controls = new Controls(pause)
 const clock = new URLSearchParams(location.search).get('clock') === 'manual'
 type Screen =
@@ -73,6 +78,7 @@ type Screen =
   | 'settings'
   | 'help'
   | 'fighting'
+  | 'dialogue'
   | 'paused'
   | 'paused-help'
   | 'clear'
@@ -90,18 +96,28 @@ const media = matchMedia('(pointer: coarse)')
 const touchOn = () =>
   profile.touch === 'On' || (profile.touch === 'Auto' && (media.matches || navigator.maxTouchPoints > 0))
 const soundButton = el<HTMLButtonElement>('#sound'),
-  fullButton = el<HTMLButtonElement>('#full')
+  fullButtons = [el<HTMLButtonElement>('#full'), el<HTMLButtonElement>('#fight-full')]
 const selectedLabel = () => (profile.checkpoint ? 'Continue' : 'Start game')
 
 function buttons() {
   soundButton.title = profile.mute ? 'Unmute sound (M)' : 'Mute sound (M)'
   soundButton.setAttribute('aria-label', soundButton.title.split(' (')[0])
   icon(soundButton, profile.mute ? 'muted' : 'volume')
-  const full = import.meta.env.MODE !== 'embedded' && !!document.fullscreenElement
-  fullButton.hidden = import.meta.env.MODE === 'embedded' || !document.fullscreenEnabled
-  fullButton.title = full ? 'Exit full screen (F)' : 'Full screen (F)'
-  fullButton.setAttribute('aria-label', fullButton.title.split(' (')[0])
-  icon(fullButton, full ? 'shrink' : 'expand')
+  const expanded = ui.classList.contains('expanded'),
+    current = nativeFull() || expanded
+  const label = expanded
+    ? 'Restore view'
+    : current
+      ? 'Exit full screen'
+      : supportsFull()
+        ? 'Full screen'
+        : 'Expand view'
+  for (const button of fullButtons) {
+    button.title = label + ' (F)'
+    button.setAttribute('aria-label', label)
+    button.setAttribute('aria-pressed', String(current))
+    icon(button, current ? 'shrink' : 'expand')
+  }
   el('#best').textContent = six(profile.best)
   el('#start').textContent = selectedLabel()
 }
@@ -128,22 +144,33 @@ function mute() {
   const row = el('[data-choice=mute] b')
   if (row) row.textContent = profile.mute ? 'Muted' : 'On'
 }
-function full() {
-  if (import.meta.env.MODE === 'embedded') return
-  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
-  else if (document.fullscreenEnabled)
-    void document.documentElement.requestFullscreen().catch(() => {
-      fullButton.hidden = true
-    })
+let displayTimer = 0
+async function full() {
+  const note = el('#display-message')
+  note.hidden = true
+  window.clearTimeout(displayTimer)
+  if (ui.classList.contains('expanded')) ui.classList.remove('expanded')
+  else if (!(await toggleNative()) && !nativeFull()) {
+    ui.classList.add('expanded')
+    note.textContent =
+      import.meta.env.MODE === 'embedded'
+        ? 'Expanded view. Full screen is available in the standalone game.'
+        : 'Expanded view. For a full-screen launch, add the game to your Home Screen.'
+    note.hidden = false
+    displayTimer = window.setTimeout(() => (note.hidden = true), 3550)
+  }
+  controls.flush()
+  buttons()
+  adapt()
 }
-if (import.meta.env.MODE !== 'embedded')
-  document.addEventListener('fullscreenchange', () => {
-    buttons()
-    adapt()
-  })
+watchDisplay(() => {
+  buttons()
+  adapt()
+})
+guardGestures(screen, () => state === 'fighting')
 media.addEventListener('change', adapt)
 soundButton.onclick = mute
-fullButton.onclick = full
+fullButtons.forEach((button) => (button.onclick = full))
 el('#touch-switch').onclick = changeTouch
 el('#pause-button').onclick = () => pause()
 el('#back').onclick = back
@@ -195,19 +222,20 @@ function show(next: Screen) {
   state = next
   ui.dataset.view = state
   const play = state === 'fighting',
+    talk = state === 'dialogue',
     paused = state === 'paused' || state === 'paused-help'
   const result = state === 'defeat' || state === 'clear',
     menu = state === 'title' || state === 'loading'
-  el('#poster').hidden = play || paused || result
-  el('#topline').hidden = play || paused
+  el('#poster').hidden = play || paused || result || talk
+  el('#topline').hidden = play || paused || talk
   el('#title').hidden = !menu
   home.hidden = state !== 'title'
   el('#load').hidden = state !== 'loading'
-  screen.style.visibility = play || paused ? 'visible' : 'hidden'
+  screen.style.visibility = play || paused || talk ? 'visible' : 'hidden'
   screen.inert = !play
-  overlay.hidden = menu || play || result
+  overlay.hidden = menu || play || result || talk
   el('#results').hidden = !result
-  el('#hints').hidden = play || paused || next === 'loading' || state === 'help'
+  el('#hints').hidden = play || paused || talk || next === 'loading' || state === 'help'
   el('#escape').hidden = menu
   choices = []
   choice = 0
@@ -291,7 +319,8 @@ function help() {
       '</dl><p><b>Line up at the feet.</b> Move up or down to match a fighter’s lane. Tap or hold Light and Heavy to chain strikes. Clear a wave, then follow GO.</p>' +
       '<p><b>Get close.</b> Back + Heavy throws a rival. Jump then attack for a flying kick. Dash through a warning or jump over a ground slam.</p>' +
       '<p><b>Build Focus</b> with hits. Activate it at 100% for extra speed and damage. Smash props for health or cash. Walk past the pistol for limited ammo, then shoot up close for a finisher.</p>' +
-      '<p><b>Touch:</b> steer with the left stick and use the six action buttons on the right. Use the phone icon or T to switch layouts.</p></div>'
+      '<p><b>Touch:</b> steer with the left stick and use the six buttons on the right. Tap the corners icon or press F for full screen. Use the phone icon or T to switch layouts.</p>' +
+      '<p><b>Dialogue:</b> press Enter or tap Next to advance. Esc skips the scene. Turn dialogue off in Options for an uninterrupted run.</p></div>'
   )
 }
 function options(at = 0) {
@@ -325,6 +354,8 @@ function options(at = 0) {
       '</b></button>' +
       '<button data-choice="flash">Reduce flashing<b>' +
       (profile.flashing ? 'Off' : 'On') +
+      '</b></button><button data-choice="dialogue">Dialogue<b>' +
+      (profile.dialogue ? 'On' : 'Off') +
       '</b></button></div>',
     at
   )
@@ -379,12 +410,12 @@ function leave() {
   show('title')
 }
 function start(stage: number, saved?: Checkpoint) {
-  if (locked || stage > 2 || stage > profile.unlocked) return
+  if (locked || !DISTRICTS[stage] || stage > profile.unlocked) return
   locked = true
   const start = saved ?? { stage, area: 0, bestChain: 0, score: 0 }
   const fresh = new Fight(start)
   fight = fresh
-  hud = new Hud(fresh)
+  hud = new Hud(fresh, profile.dialogue)
   restoreChoice = 0
   audio.unlock()
   audio.start(stage)
@@ -401,17 +432,13 @@ function execute(k: string) {
   audio.unlock()
   audio.blip(true)
   if (state === 'title') restoreChoice = choice
+  if (/^stage\d+$/.test(k)) return start(Number(k.slice(5)))
   switch (k) {
     case 'start':
       start(profile.checkpoint?.stage ?? 0, profile.checkpoint ?? undefined)
       return
     case 'stages':
       stages()
-      return
-    case 'stage0':
-    case 'stage1':
-    case 'stage2':
-      start(+k.at(-1)!)
       return
     case 'help':
     case 'guide':
@@ -431,6 +458,9 @@ function execute(k: string) {
       break
     case 'flash':
       profile.flashing = !profile.flashing
+      break
+    case 'dialogue':
+      profile.dialogue = !profile.dialogue
       break
     case 'resume':
       resume()
@@ -458,6 +488,16 @@ function execute(k: string) {
 function signal(c: Cue) {
   audio.fxCue(c)
   if (!fight) return
+  if (c.kind === 'boss' && fight.tick > 0 && state === 'fighting' && profile.dialogue) {
+    const f = fight
+    show('dialogue')
+    reading.open(f.district.boss, f.district.places[f.finalZone], () => {
+      if (fight !== f || state !== 'dialogue') return
+      show('fighting')
+      if (document.hidden && !clock) pause()
+    })
+  }
+  if (c.kind === 'round') hud?.banner(fight, c.label, 'Voss  /  Phase ' + c.power + ' of 3', 49)
   if (c.kind === 'checkpoint') {
     profile.checkpoint = { ...fight.lastCheck }
     profile.best = Math.max(profile.best, fight.score)
@@ -468,7 +508,7 @@ function signal(c: Cue) {
 }
 function results(f: Fight) {
   const lost = f.mode === 'defeat',
-    last = f.stage === 2
+    last = f.stage === LAST
   profile.best = Math.max(f.score, profile.best)
   if (!lost && !last) {
     profile.unlocked = Math.max(profile.unlocked, f.stage + 1)
@@ -479,7 +519,12 @@ function results(f: Fight) {
   }
   save(profile)
   show(lost ? 'defeat' : 'clear')
-  const art = new URL('./assets/ui/' + (lost ? 'defeat' : 'victory') + '.png', document.baseURI)
+  const art = new URL(
+    './assets/ui/' + (lost ? 'defeat' : last ? 'dawn' : 'victory') + '.png',
+    document.baseURI
+  )
+  el('#results').classList.toggle('sunrise', last && !lost)
+  el('#outro').textContent = !lost && profile.dialogue ? script[f.district.boss].after : ''
   el('#results .result-illustration').style.setProperty('--finish', 'url("' + art.href + '")')
   el('#results .overline').textContent = '0' + (f.stage + 1) + '  /  ' + f.district.name
   el('#results h2').textContent = lost ? 'Down for the count' : last ? 'City cleared' : 'Stage clear'
@@ -497,12 +542,25 @@ function results(f: Fight) {
 }
 function onKey(ev: KeyboardEvent) {
   if (ev.metaKey || ev.altKey || ev.ctrlKey || state === 'loading') return
+  if (state === 'dialogue') {
+    if (['Escape', 'Enter', 'Space', 'KeyJ', 'KeyK', 'KeyZ', 'KeyX'].includes(ev.code)) {
+      ev.preventDefault()
+      if (!ev.repeat) {
+        if (ev.code === 'Escape' || document.activeElement === el('#skip-lines')) reading.finish()
+        else reading.advance()
+      }
+    }
+    return
+  }
   if (!ev.repeat && ['KeyF', 'KeyM', 'Escape', 'KeyP', 'KeyT'].includes(ev.code)) {
     ev.preventDefault()
     if (ev.code === 'KeyF') full()
     if (ev.code === 'KeyM') mute()
     if (ev.code === 'KeyT' && state === 'fighting') changeTouch()
-    if (ev.code === 'Escape') back()
+    if (ev.code === 'Escape') {
+      if (ui.classList.contains('expanded')) void full()
+      else back()
+    }
     if (ev.code === 'KeyP' && ['fighting', 'paused'].includes(state)) back()
     return
   }
@@ -575,6 +633,7 @@ const observer = new ResizeObserver(() => {
 })
 observer.observe(el('#stage'))
 const fps = el('#fps')
+fps.hidden = !new URLSearchParams(location.search).has('fps')
 let padBefore: boolean[] = []
 game.events.on('poststep', () => {
   frames++
@@ -594,6 +653,12 @@ game.events.on('poststep', () => {
   const hits = pad.buttons.map((v) => v.pressed)
   if (state !== 'fighting' && state !== 'loading') {
     const pressed = (n: number) => hits[n] && !padBefore[n]
+    if (state === 'dialogue') {
+      if (pressed(1) || pressed(9)) reading.finish()
+      else if (pressed(0)) reading.advance()
+      padBefore = hits
+      return
+    }
     if (pressed(12)) select(choice - 1, true)
     if (pressed(13)) select(choice + 1, true)
     if (pressed(0) || pressed(9)) choices[choice]?.click()
@@ -612,6 +677,8 @@ Object.assign(window, {
       touch: touchOn(),
       sound: audio.state,
       mute: profile.mute,
+      dialogue: profile.dialogue,
+      line: state === 'dialogue' ? el('#line-words').textContent : undefined,
       checkpoint: profile.checkpoint?.area,
     }),
   advanceTime: (ms: number) => {
